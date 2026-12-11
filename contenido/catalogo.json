@@ -1,0 +1,22 @@
+{
+ "lenguajes": {
+  "js":  {"nombre": "JavaScript", "docs": "https://developer.mozilla.org/es/docs/Web/JavaScript", "frameworks": ["react", "vue", "svelte", "express", "next", "tailwind"]},
+  "ts":  {"nombre": "TypeScript", "docs": "https://www.typescriptlang.org/docs/", "frameworks": ["react", "angular", "next", "nest", "vue", "tailwind"]},
+  "py":  {"nombre": "Python", "docs": "https://docs.python.org/es/3/", "frameworks": ["django", "fastapi", "flask"]},
+  "php": {"nombre": "PHP", "docs": "https://www.php.net/manual/es/", "frameworks": ["laravel", "tailwind"]}
+ },
+ "frameworks": {
+  "react":    {"nombre": "React", "docs": "https://react.dev/learn"},
+  "vue":      {"nombre": "Vue", "docs": "https://vuejs.org/guide/introduction.html"},
+  "svelte":   {"nombre": "Svelte", "docs": "https://svelte.dev/docs/svelte/overview"},
+  "express":  {"nombre": "Node + Express", "docs": "https://expressjs.com/"},
+  "next":     {"nombre": "Next.js", "docs": "https://nextjs.org/docs"},
+  "tailwind": {"nombre": "Tailwind CSS", "docs": "https://tailwindcss.com/docs"},
+  "angular":  {"nombre": "Angular", "docs": "https://angular.dev/overview"},
+  "nest":     {"nombre": "NestJS", "docs": "https://docs.nestjs.com/"},
+  "django":   {"nombre": "Django", "docs": "https://docs.djangoproject.com/en/6.0/"},
+  "fastapi":  {"nombre": "FastAPI", "docs": "https://fastapi.tiangolo.com/"},
+  "flask":    {"nombre": "Flask", "docs": "https://flask.palletsprojects.com/en/stable/"},
+  "laravel":  {"nombre": "Laravel", "docs": "https://laravel.com/docs"}
+ }
+}

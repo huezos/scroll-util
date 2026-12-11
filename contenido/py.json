@@ -1,0 +1,175 @@
+[
+ {
+  "id": "py-0",
+  "t": "l",
+  "h": "List comprehensions",
+  "b": "Construyen una lista nueva en una sola expresión legible: qué quieres, de dónde y con qué filtro.",
+  "c": "precios = [120, 45, 300, 80]\ncaros = [p * 1.16 for p in precios if p > 100]\n# [139.2, 348.0]"
+ },
+ {
+  "id": "py-1",
+  "t": "q",
+  "h": "¿Qué imprime esto?",
+  "c": "def agregar(x, items=[]):\n    items.append(x)\n    return items\n\nagregar(1)\nprint(agregar(2))",
+  "o": [
+   "[2]",
+   "[1, 2]",
+   "[]",
+   "Error"
+  ],
+  "a": 1,
+  "e": "El valor por defecto se crea una sola vez al definir la función y se comparte entre llamadas. Usa items=None y crea la lista dentro."
+ },
+ {
+  "id": "py-2",
+  "t": "t",
+  "h": "f-strings con = para depurar",
+  "b": "Añade = dentro de las llaves y Python imprime el nombre y el valor. Ideal para prints rápidos.",
+  "c": "total = 42\nprint(f\"{total=}\")   # total=42"
+ },
+ {
+  "id": "py-3",
+  "t": "l",
+  "h": "dataclasses para datos simples",
+  "b": "Te ahorra escribir __init__, __repr__ y __eq__. Con frozen=True obtienes objetos inmutables.",
+  "c": "from dataclasses import dataclass\n\n@dataclass(frozen=True)\nclass Punto:\n    x: float\n    y: float = 0.0\n\nPunto(3)  # Punto(x=3, y=0.0)"
+ },
+ {
+  "id": "py-4",
+  "t": "q",
+  "h": "¿Cuál es la diferencia entre is y ==?",
+  "o": [
+   "Ninguna",
+   "is compara identidad (mismo objeto), == compara valor",
+   "== compara tipos, is compara valores"
+  ],
+  "a": 1,
+  "e": "[1] == [1] es True, pero [1] is [1] es False: son dos listas distintas. Usa is solo con None, True y False."
+ },
+ {
+  "id": "py-5",
+  "t": "t",
+  "h": "Usa pathlib en lugar de os.path",
+  "b": "Las rutas son objetos, se unen con / y tienen métodos para leer y escribir.",
+  "c": "from pathlib import Path\n\nconfig = Path.home() / '.miapp' / 'config.toml'\ntexto = config.read_text() if config.exists() else ''"
+ },
+ {
+  "id": "py-6",
+  "t": "q",
+  "h": "¿Qué devuelve \"ab\" * 3?",
+  "o": [
+   "\"ababab\"",
+   "Error de tipo",
+   "[\"ab\", \"ab\", \"ab\"]",
+   "\"ab3\""
+  ],
+  "a": 0,
+  "e": "Multiplicar una secuencia por un entero la repite. Funciona con strings, listas y tuplas."
+ },
+ {
+  "id": "py-7",
+  "t": "l",
+  "h": "enumerate y zip",
+  "b": "Deja de usar range(len(lista)). enumerate te da índice y valor; zip recorre varias listas a la vez.",
+  "c": "nombres = ['Ana', 'Luis']\nedades = [28, 31]\nfor i, (n, e) in enumerate(zip(nombres, edades), start=1):\n    print(i, n, e)"
+ },
+ {
+  "id": "py-8",
+  "t": "l",
+  "h": "match: coincidencia de patrones",
+  "b": "match compara la forma de los datos, no solo su valor. Muy útil para procesar comandos o JSON.",
+  "c": "match evento:\n    case {'tipo': 'click', 'x': x, 'y': y}:\n        print(f'Click en {x},{y}')\n    case {'tipo': 'tecla', 'tecla': 'Escape'}:\n        cerrar()\n    case _:\n        pass",
+  "doc": "https://docs.python.org/3/tutorial/controlflow.html#match-statements"
+ },
+ {
+  "id": "py-9",
+  "t": "l",
+  "h": "Type hints modernos",
+  "b": "Usa list[int] y int | None, sin importar de typing. Desde 3.12, la sentencia type crea alias de tipos.",
+  "c": "type Punto = tuple[float, float]\n\ndef distancia(a: Punto, b: Punto | None = None) -> float:\n    b = b or (0.0, 0.0)\n    return ((a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2) ** 0.5",
+  "v": "Python 3.12+",
+  "doc": "https://docs.python.org/3/reference/simple_stmts.html#the-type-statement"
+ },
+ {
+  "id": "py-10",
+  "t": "q",
+  "h": "En Python 3.14, ¿qué devuelve t\"Hola {nombre}\"?",
+  "o": [
+   "Un str igual que un f-string",
+   "Un objeto Template con las partes y los valores por separado",
+   "Un error de sintaxis"
+  ],
+  "a": 1,
+  "e": "Los template strings (PEP 750) no se convierten en texto de inmediato. Una librería puede procesar cada valor, por ejemplo escaparlo para HTML o SQL, antes de unirlo.",
+  "v": "Python 3.14",
+  "doc": "https://docs.python.org/3/whatsnew/3.14.html"
+ },
+ {
+  "id": "py-11",
+  "t": "t",
+  "h": "Gestiona proyectos con uv",
+  "b": "uv crea el entorno virtual, instala dependencias, fija versiones en uv.lock y hasta instala Python. Es mucho más rápido que pip.",
+  "c": "uv init mi-api\ncd mi-api\nuv add fastapi\nuv run main.py",
+  "doc": "https://docs.astral.sh/uv/"
+ },
+ {
+  "id": "py-12",
+  "t": "l",
+  "h": "Gestores de contexto con with",
+  "b": "with garantiza la limpieza aunque haya un error. Con contextmanager creas los tuyos en pocas líneas.",
+  "c": "from contextlib import contextmanager\nimport time\n\n@contextmanager\ndef cronometro(nombre):\n    inicio = time.perf_counter()\n    try:\n        yield\n    finally:\n        print(f'{nombre}: {time.perf_counter() - inicio:.2f}s')\n\nwith cronometro('carga'):\n    cargar_datos()",
+  "doc": "https://docs.python.org/3/library/contextlib.html"
+ },
+ {
+  "id": "py-13",
+  "t": "q",
+  "h": "¿Qué devuelve config.get(\"puerto\", 8000) si la clave no existe?",
+  "o": [
+   "None",
+   "8000",
+   "KeyError"
+  ],
+  "a": 1,
+  "e": "get devuelve el valor por defecto en lugar de lanzar KeyError como config[\"puerto\"].",
+  "doc": "https://docs.python.org/3/library/stdtypes.html#dict.get"
+ },
+ {
+  "id": "py-14",
+  "t": "l",
+  "h": "Generadores: datos bajo demanda",
+  "b": "Con yield produces valores uno a uno sin cargar todo en memoria. Perfecto para archivos grandes.",
+  "c": "def lineas_con_error(ruta):\n    with open(ruta) as f:\n        for linea in f:\n            if 'ERROR' in linea:\n                yield linea.strip()\n\nfor l in lineas_con_error('app.log'):\n    print(l)",
+  "doc": "https://docs.python.org/3/howto/functional.html#generators"
+ },
+ {
+  "id": "py-15",
+  "t": "q",
+  "h": "¿Cómo quedan ordenados?",
+  "c": "users = [{'n': 'Luis', 'edad': 31}, {'n': 'Ana', 'edad': 28}]\nsorted(users, key=lambda u: u['edad'], reverse=True)",
+  "o": [
+   "Ana, Luis",
+   "Luis, Ana",
+   "Error: no se pueden ordenar dicts"
+  ],
+  "a": 1,
+  "e": "key indica qué comparar; reverse=True ordena de mayor a menor edad. sorted devuelve una lista nueva.",
+  "doc": "https://docs.python.org/3/howto/sorting.html"
+ },
+ {
+  "id": "py-16",
+  "t": "t",
+  "h": "Tests con pytest: solo assert",
+  "b": "pytest encuentra funciones test_* y te muestra los valores reales cuando un assert falla. Sin clases ni métodos especiales.",
+  "c": "# test_precios.py\nfrom precios import con_iva\n\ndef test_con_iva():\n    assert con_iva(100) == 116\n\n# terminal: uv run pytest",
+  "doc": "https://docs.pytest.org/en/stable/getting-started.html"
+ },
+ {
+  "id": "py-17",
+  "t": "l",
+  "h": "Concurrencia con asyncio.TaskGroup",
+  "b": "TaskGroup lanza varias corrutinas y espera a todas. Si una falla, cancela las demás.",
+  "c": "import asyncio\n\nasync def main():\n    async with asyncio.TaskGroup() as tg:\n        t1 = tg.create_task(pedir('/users'))\n        t2 = tg.create_task(pedir('/posts'))\n    print(t1.result(), t2.result())",
+  "v": "Python 3.11+",
+  "doc": "https://docs.python.org/3/library/asyncio-task.html#task-groups"
+ }
+]

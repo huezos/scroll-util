@@ -1,0 +1,85 @@
+[
+ {
+  "id": "laravel-0",
+  "t": "l",
+  "h": "Eager loading con with()",
+  "b": "Igual que en cualquier ORM, cargar relaciones dentro de un bucle dispara una consulta por fila. with() las trae de una vez.",
+  "c": "$posts = Post::with('autor')->latest()->get();\n\nforeach ($posts as $post) {\n    echo $post->autor->name;\n}"
+ },
+ {
+  "id": "laravel-1",
+  "t": "q",
+  "h": "¿Qué comando crea un modelo con su migración?",
+  "o": [
+   "php artisan make:model Post -m",
+   "php artisan new Post",
+   "php artisan migrate Post",
+   "composer make:model Post"
+  ],
+  "a": 0,
+  "e": "La opción -m crea la migración. -mcr añade además controlador de recursos."
+ },
+ {
+  "id": "laravel-2",
+  "t": "q",
+  "h": "¿Contra qué protege $fillable?",
+  "o": [
+   "Inyección SQL",
+   "Asignación masiva de campos no permitidos",
+   "XSS"
+  ],
+  "a": 1,
+  "e": "Si haces Post::create($request->all()), solo se guardan los campos listados en $fillable; nadie puede colarte is_admin."
+ },
+ {
+  "id": "laravel-3",
+  "t": "t",
+  "h": "Form Requests para validar",
+  "b": "php artisan make:request GuardarPost. Pones las reglas en rules() y tu controlador recibe datos ya validados con $request->validated()."
+ },
+ {
+  "id": "laravel-4",
+  "t": "l",
+  "h": "Route model binding",
+  "b": "Si el parámetro de la ruta coincide con una variable tipada, Laravel busca el modelo o responde 404.",
+  "c": "Route::get('/posts/{post}', function (Post $post) {\n    return view('posts.show', ['post' => $post]);\n});\n\n// por slug: /posts/{post:slug}",
+  "doc": "https://laravel.com/docs/routing#route-model-binding"
+ },
+ {
+  "id": "laravel-5",
+  "t": "l",
+  "h": "API Resources para dar forma al JSON",
+  "b": "Un resource decide qué campos salen en tu API, separado del modelo.",
+  "c": "class PostResource extends JsonResource {\n    public function toArray(Request $request): array {\n        return [\n            'id' => $this->id,\n            'titulo' => $this->title,\n            'autor' => new UserResource($this->whenLoaded('autor')),\n        ];\n    }\n}",
+  "doc": "https://laravel.com/docs/eloquent-resources"
+ },
+ {
+  "id": "laravel-6",
+  "t": "q",
+  "h": "¿Qué hace php artisan migrate:fresh?",
+  "o": [
+   "Ejecuta solo migraciones nuevas",
+   "Borra todas las tablas y vuelve a ejecutar todas las migraciones",
+   "Revierte la última migración"
+  ],
+  "a": 1,
+  "e": "Útil en desarrollo, destructivo en producción: perderías todos los datos. Para revertir un paso usa migrate:rollback.",
+  "doc": "https://laravel.com/docs/migrations"
+ },
+ {
+  "id": "laravel-7",
+  "t": "t",
+  "h": "Detecta consultas N+1 en desarrollo",
+  "b": "Llama a Model::preventLazyLoading() en AppServiceProvider: Laravel lanzará una excepción cuando una relación se cargue en un bucle sin with().",
+  "c": "public function boot(): void\n{\n    Model::preventLazyLoading(! app()->isProduction());\n}",
+  "doc": "https://laravel.com/docs/eloquent-relationships#preventing-lazy-loading"
+ },
+ {
+  "id": "laravel-8",
+  "t": "l",
+  "h": "Tareas lentas a la cola",
+  "b": "Enviar correos o procesar archivos no debe hacer esperar al usuario. Crea un job y despáchalo.",
+  "c": "php artisan make:job EnviarFactura\n\n// en el controlador\nEnviarFactura::dispatch($pedido);\n\n// worker\nphp artisan queue:work",
+  "doc": "https://laravel.com/docs/queues"
+ }
+]

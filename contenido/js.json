@@ -1,0 +1,192 @@
+[
+ {
+  "id": "js-0",
+  "t": "l",
+  "h": "Desestructura con valores por defecto",
+  "b": "Sacas solo lo que necesitas de un objeto y das un valor de respaldo si falta. Funciona igual en parámetros de funciones.",
+  "c": "const user = { name: 'Ana' };\nconst { name, role = 'dev' } = user;\n\nfunction saludar({ name, lang = 'es' } = {}) {\n  return lang === 'es' ? 'Hola ' + name : 'Hi ' + name;\n}"
+ },
+ {
+  "id": "js-1",
+  "t": "q",
+  "h": "¿Qué devuelve esto?",
+  "c": "[1, 2, 3].map(n => n * 2).filter(n => n > 2)",
+  "o": [
+   "[2, 4, 6]",
+   "[4, 6]",
+   "[3]",
+   "[6]"
+  ],
+  "a": 1,
+  "e": "map duplica cada número → [2, 4, 6]; filter se queda con los mayores que 2 → [4, 6]."
+ },
+ {
+  "id": "js-2",
+  "t": "t",
+  "h": "Usa ?? en lugar de || para valores por defecto",
+  "b": "|| reemplaza cualquier valor \"falsy\" (0, cadena vacía, false). ?? solo reemplaza null y undefined, así que respeta un 0 válido.",
+  "c": "const opts = { limit: 0 };\nopts.limit || 10   // 10  (¡perdiste el 0!)\nopts.limit ?? 10   // 0"
+ },
+ {
+  "id": "js-3",
+  "t": "q",
+  "h": "¿Cuánto vale typeof null?",
+  "o": [
+   "\"null\"",
+   "\"undefined\"",
+   "\"object\"",
+   "\"number\""
+  ],
+  "a": 2,
+  "e": "Es un error histórico de JavaScript que nunca se corrigió para no romper la web. Para comprobar null usa value === null."
+ },
+ {
+  "id": "js-4",
+  "t": "l",
+  "h": "Peticiones en paralelo con Promise.all",
+  "b": "Si dos peticiones no dependen una de otra, no las esperes en fila. Lánzalas juntas y espera a ambas: tardas lo que tarde la más lenta, no la suma.",
+  "c": "async function cargar() {\n  try {\n    const [user, posts] = await Promise.all([\n      fetch('/api/user').then(r => r.json()),\n      fetch('/api/posts').then(r => r.json()),\n    ]);\n    return { user, posts };\n  } catch (err) {\n    console.error('Falló la carga', err);\n  }\n}"
+ },
+ {
+  "id": "js-5",
+  "t": "q",
+  "h": "¿Este código lanza un error?",
+  "c": "const lista = [];\nlista.push(1);",
+  "o": [
+   "Sí, no se puede modificar una const",
+   "No, const impide reasignar, no mutar",
+   "Solo en modo estricto"
+  ],
+  "a": 1,
+  "e": "const fija la referencia: no puedes hacer lista = []. Pero el array sigue siendo mutable. Para congelarlo usa Object.freeze."
+ },
+ {
+  "id": "js-6",
+  "t": "t",
+  "h": "Copia profunda sin librerías",
+  "b": "structuredClone copia objetos anidados, fechas, Map y Set. El truco JSON.parse(JSON.stringify(x)) pierde fechas y falla con Map.",
+  "c": "const copia = structuredClone(original);"
+ },
+ {
+  "id": "js-7",
+  "t": "q",
+  "h": "¿Qué imprime 0.1 + 0.2 === 0.3?",
+  "o": [
+   "true",
+   "false",
+   "NaN",
+   "Lanza un error"
+  ],
+  "a": 1,
+  "e": "Los números son coma flotante binaria: 0.1 + 0.2 da 0.30000000000000004. Compara con un margen: Math.abs(a - b) < Number.EPSILON."
+ },
+ {
+  "id": "js-8",
+  "t": "l",
+  "h": "Array.prototype.at() para el último elemento",
+  "b": "Con at() puedes usar índices negativos. Más legible que arr[arr.length - 1].",
+  "c": "const pasos = ['idea', 'código', 'deploy'];\npasos.at(-1);  // 'deploy'"
+ },
+ {
+  "id": "js-9",
+  "t": "l",
+  "h": "Encadenamiento opcional ?.",
+  "b": "Lee propiedades profundas sin romper si algo intermedio es null o undefined. También sirve para llamar métodos que quizá no existen.",
+  "c": "const ciudad = user?.direccion?.ciudad;   // undefined, no error\nconst total = carrito?.items?.length ?? 0;\nopts.onListo?.();                          // solo llama si existe",
+  "doc": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Optional_chaining"
+ },
+ {
+  "id": "js-10",
+  "t": "l",
+  "h": "Agrupa datos con Object.groupBy",
+  "b": "Desde ES2024 ya no necesitas reduce para agrupar. Pasas la lista y una función que devuelve la clave del grupo.",
+  "c": "const tareas = [\n  { titulo: 'Login', estado: 'hecho' },\n  { titulo: 'Tests', estado: 'pendiente' },\n  { titulo: 'Deploy', estado: 'pendiente' },\n];\nconst porEstado = Object.groupBy(tareas, t => t.estado);\n// { hecho: [...1], pendiente: [...2] }",
+  "v": "ES2024",
+  "doc": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object/groupBy"
+ },
+ {
+  "id": "js-11",
+  "t": "q",
+  "h": "¿Qué contiene a después de esto?",
+  "c": "const a = [3, 1, 2];\nconst b = a.toSorted();",
+  "o": [
+   "[1, 2, 3]",
+   "[3, 1, 2]",
+   "undefined"
+  ],
+  "a": 1,
+  "e": "toSorted, toReversed y toSpliced (ES2023) devuelven una copia y no mutan el original. sort() sí modifica el array.",
+  "v": "ES2023",
+  "doc": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/toSorted"
+ },
+ {
+  "id": "js-12",
+  "t": "l",
+  "h": "Cancela peticiones con AbortSignal",
+  "b": "Ponle un tiempo límite a fetch, o cancélala cuando el usuario cambia de pantalla.",
+  "c": "try {\n  const res = await fetch('/api/lento', {\n    signal: AbortSignal.timeout(5000),\n  });\n} catch (err) {\n  if (err.name === 'TimeoutError') console.log('Tardó más de 5 s');\n}",
+  "doc": "https://developer.mozilla.org/en-US/docs/Web/API/AbortSignal/timeout_static"
+ },
+ {
+  "id": "js-13",
+  "t": "t",
+  "h": "forEach no espera a las funciones async",
+  "b": "Si pasas una función async a forEach, el bucle no espera a ninguna. Usa for...of con await para ir en orden, o Promise.all para ir en paralelo.",
+  "c": "// Mal: termina antes de guardar\nids.forEach(async id => await guardar(id));\n\n// Bien, en orden:\nfor (const id of ids) await guardar(id);",
+  "doc": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/forEach"
+ },
+ {
+  "id": "js-14",
+  "t": "q",
+  "h": "¿Qué pasa al ejecutar esto?",
+  "c": "console.log(x);\nlet x = 1;",
+  "o": [
+   "Imprime undefined",
+   "Imprime 1",
+   "ReferenceError"
+  ],
+  "a": 2,
+  "e": "let y const existen desde el inicio del bloque, pero no se pueden usar antes de su declaración: es la \"zona muerta temporal\". Con var imprimiría undefined.",
+  "doc": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/let#temporal_dead_zone_tdz"
+ },
+ {
+  "id": "js-15",
+  "t": "q",
+  "h": "¿En qué orden se imprimen las letras?",
+  "c": "console.log('A');\nsetTimeout(() => console.log('B'));\nPromise.resolve().then(() => console.log('C'));\nconsole.log('D');",
+  "o": [
+   "A B C D",
+   "A D C B",
+   "A D B C",
+   "A C D B"
+  ],
+  "a": 1,
+  "e": "Primero el código síncrono (A, D), luego las microtareas como las promesas (C) y después las tareas como setTimeout (B).",
+  "doc": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Event_loop"
+ },
+ {
+  "id": "js-16",
+  "t": "l",
+  "h": "Operaciones de conjuntos con Set",
+  "b": "Los Set ya traen union, intersection y difference. Y para quitar duplicados, sigue sirviendo el truco de siempre.",
+  "c": "const a = new Set(['js', 'ts', 'py']);\nconst b = new Set(['ts', 'go']);\na.intersection(b);   // Set {'ts'}\na.difference(b);     // Set {'js', 'py'}\n\nconst unicos = [...new Set([1, 1, 2])]; // [1, 2]",
+  "v": "ES2025",
+  "doc": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Set/intersection"
+ },
+ {
+  "id": "js-17",
+  "t": "t",
+  "h": "Formatea moneda y fechas con Intl",
+  "b": "No armes formatos a mano. Intl conoce los separadores y símbolos de cada país.",
+  "c": "new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN' })\n  .format(1234.5);   // '$1,234.50'\n\nnew Intl.RelativeTimeFormat('es', { numeric: 'auto' })\n  .format(-1, 'day'); // 'ayer'",
+  "doc": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/NumberFormat"
+ },
+ {
+  "id": "js-18",
+  "t": "l",
+  "h": "Módulos: exportaciones con nombre e import dinámico",
+  "b": "Prefiere exportaciones con nombre: el editor autocompleta mejor y los renombres son seguros. Con import() cargas código solo cuando hace falta.",
+  "c": "// util.js\nexport function slug(t) { return t.toLowerCase().replaceAll(' ', '-'); }\n\n// app.js\nimport { slug } from './util.js';\nboton.onclick = async () => {\n  const { abrirEditor } = await import('./editor.js');\n  abrirEditor();\n};",
+  "doc": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Modules"
+ }
+]

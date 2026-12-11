@@ -1,0 +1,159 @@
+[
+ {
+  "id": "ts-0",
+  "t": "l",
+  "h": "Uniones y estrechamiento de tipos",
+  "b": "Una unión dice \"puede ser esto o aquello\". Con una propiedad común (kind) TypeScript sabe en cada rama qué forma tiene el valor.",
+  "c": "type Estado =\n  | { kind: 'cargando' }\n  | { kind: 'ok'; data: string[] }\n  | { kind: 'error'; msg: string };\n\nfunction pintar(e: Estado) {\n  if (e.kind === 'ok') return e.data.length; // aquí existe data\n  if (e.kind === 'error') return e.msg;\n}"
+ },
+ {
+  "id": "ts-1",
+  "t": "q",
+  "h": "¿Cuál te obliga a comprobar el tipo antes de usarlo?",
+  "o": [
+   "any",
+   "unknown",
+   "never",
+   "object"
+  ],
+  "a": 1,
+  "e": "unknown es la versión segura de any: no puedes llamar métodos ni leer propiedades hasta estrechar el tipo con typeof, instanceof o un type guard."
+ },
+ {
+  "id": "ts-2",
+  "t": "t",
+  "h": "Usa satisfies para validar sin perder el tipo exacto",
+  "b": "Con \": Tipo\" el valor se ensancha al tipo declarado. Con satisfies se comprueba contra el tipo pero conservas los literales.",
+  "c": "type Rutas = Record<string, `/${string}`>;\n\nconst rutas = {\n  home: '/',\n  perfil: '/perfil',\n} satisfies Rutas;\n\nrutas.perfil; // tipo '/perfil', no string"
+ },
+ {
+  "id": "ts-3",
+  "t": "l",
+  "h": "Tipos utilitarios: Partial, Pick y Omit",
+  "b": "Deriva tipos en lugar de copiarlos. Si cambia el original, los derivados se actualizan solos.",
+  "c": "interface User { id: number; name: string; email: string }\n\ntype NuevoUser   = Omit<User, 'id'>;\ntype EditarUser  = Partial<NuevoUser>;\ntype UserPublico = Pick<User, 'id' | 'name'>;"
+ },
+ {
+  "id": "ts-4",
+  "t": "q",
+  "h": "¿Qué tipo tiene roles?",
+  "c": "const roles = ['admin', 'dev'] as const;",
+  "o": [
+   "string[]",
+   "readonly [\"admin\", \"dev\"]",
+   "(\"admin\" | \"dev\")[]",
+   "any[]"
+  ],
+  "a": 1,
+  "e": "as const convierte el array en una tupla de solo lectura con tipos literales. Así puedes sacar la unión con typeof roles[number]."
+ },
+ {
+  "id": "ts-5",
+  "t": "t",
+  "h": "Activa \"strict\": true desde el primer día",
+  "b": "Incluye strictNullChecks y noImplicitAny. Activarlo en un proyecto grande cuesta mucho más que empezar con él."
+ },
+ {
+  "id": "ts-6",
+  "t": "q",
+  "h": "¿Para qué sirve el tipo never en un switch?",
+  "o": [
+   "Para que la función no devuelva nada",
+   "Para comprobar que cubriste todos los casos",
+   "Para ignorar errores"
+  ],
+  "a": 1,
+  "e": "Si asignas el valor a una variable de tipo never en el default, TypeScript marcará error cuando añadas un caso nuevo a la unión y olvides manejarlo."
+ },
+ {
+  "id": "ts-7",
+  "t": "l",
+  "h": "TypeScript 7: el compilador ahora está escrito en Go",
+  "b": "TypeScript 7.0 (julio de 2026) es un port nativo del compilador: las compilaciones completas suelen ser entre 8 y 12 veces más rápidas. El lenguaje no cambia y se instala con el mismo paquete typescript. La API programática completa (la que usan algunos loaders de webpack) llega en 7.1.",
+  "c": "npm install -D typescript@latest\nnpx tsc --noEmit   # mismo comando, mucho más rápido",
+  "v": "TS 7.0",
+  "doc": "https://devblogs.microsoft.com/typescript/announcing-typescript-7-0/"
+ },
+ {
+  "id": "ts-8",
+  "t": "l",
+  "h": "Genéricos con restricciones",
+  "b": "Un genérico conserva el tipo real que le pasas. Con extends limitas qué tipos acepta.",
+  "c": "function prop<T, K extends keyof T>(obj: T, clave: K): T[K] {\n  return obj[clave];\n}\n\nconst user = { nombre: 'Ana', edad: 28 };\nprop(user, 'edad');   // number\nprop(user, 'correo'); // error: no existe",
+  "doc": "https://www.typescriptlang.org/docs/handbook/2/generics.html"
+ },
+ {
+  "id": "ts-9",
+  "t": "q",
+  "h": "¿Qué tipo es Claves?",
+  "c": "type Config = { puerto: number; host: string };\ntype Claves = keyof Config;",
+  "o": [
+   "string",
+   "\"puerto\" | \"host\"",
+   "number | string",
+   "[\"puerto\", \"host\"]"
+  ],
+  "a": 1,
+  "e": "keyof produce la unión de los nombres de las propiedades. Es la base de muchos tipos utilitarios.",
+  "doc": "https://www.typescriptlang.org/docs/handbook/2/keyof-types.html"
+ },
+ {
+  "id": "ts-10",
+  "t": "l",
+  "h": "Type guards propios con \"is\"",
+  "b": "Una función que devuelve \"valor is Tipo\" le enseña a TypeScript a estrechar el tipo cuando devuelve true. Ideal para validar datos de una API.",
+  "c": "interface User { id: number; nombre: string }\n\nfunction esUser(x: unknown): x is User {\n  return typeof x === 'object' && x !== null && 'id' in x && 'nombre' in x;\n}\n\nconst data: unknown = await res.json();\nif (esUser(data)) data.nombre; // ya es User",
+  "doc": "https://www.typescriptlang.org/docs/handbook/2/narrowing.html#using-type-predicates"
+ },
+ {
+  "id": "ts-11",
+  "t": "l",
+  "h": "Tipos con plantillas de texto",
+  "b": "Puedes construir tipos de cadena combinando otros tipos, igual que un template string.",
+  "c": "type Evento = 'click' | 'focus';\ntype Handler = `on${Capitalize<Evento>}`;\n// 'onClick' | 'onFocus'",
+  "doc": "https://www.typescriptlang.org/docs/handbook/2/template-literal-types.html"
+ },
+ {
+  "id": "ts-12",
+  "t": "q",
+  "h": "¿Qué marca TypeScript aquí?",
+  "c": "function sumar(xs: readonly number[]) {\n  xs.push(0);\n  return xs.reduce((a, b) => a + b, 0);\n}",
+  "o": [
+   "Nada, compila bien",
+   "Error: push no existe en readonly number[]",
+   "Error en reduce"
+  ],
+  "a": 1,
+  "e": "Un array readonly no tiene métodos que muten. Úsalo en parámetros para prometer que tu función no modifica lo que recibe.",
+  "doc": "https://www.typescriptlang.org/docs/handbook/2/objects.html#the-readonlyarray-type"
+ },
+ {
+  "id": "ts-13",
+  "t": "t",
+  "h": "Node ya ejecuta TypeScript directamente",
+  "b": "Las versiones actuales de Node quitan los tipos al vuelo: node app.ts funciona sin compilar. Solo admite sintaxis \"borrable\", así que activa erasableSyntaxOnly en tu tsconfig (enums y namespaces quedan fuera). tsc sigue siendo quien revisa los tipos.",
+  "c": "// tsconfig.json\n{\n  \"compilerOptions\": {\n    \"erasableSyntaxOnly\": true,\n    \"verbatimModuleSyntax\": true,\n    \"noEmit\": true\n  }\n}",
+  "doc": "https://nodejs.org/api/typescript.html"
+ },
+ {
+  "id": "ts-14",
+  "t": "q",
+  "h": "¿Qué exige Record<\"es\" | \"en\", string>?",
+  "o": [
+   "Al menos una de las dos claves",
+   "Exactamente las claves es y en, ambas con string",
+   "Cualquier clave de tipo string"
+  ],
+  "a": 1,
+  "e": "Record<K, V> crea un objeto con todas las claves de K. Si olvidas una traducción, TypeScript te avisa.",
+  "doc": "https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type"
+ },
+ {
+  "id": "ts-15",
+  "t": "t",
+  "h": "Usa import type para tipos",
+  "b": "Con verbatimModuleSyntax, las importaciones que solo son tipos se escriben con import type y desaparecen al compilar. Evitas cargar módulos de más.",
+  "c": "import type { User } from './models';\nimport { guardar, type Opciones } from './api';",
+  "doc": "https://www.typescriptlang.org/tsconfig/#verbatimModuleSyntax"
+ }
+]

@@ -1,0 +1,112 @@
+[
+ {
+  "id": "react-0",
+  "t": "l",
+  "h": "Actualiza el estado con una función",
+  "b": "Si el nuevo valor depende del anterior, pasa una función a setState. Así no lees un valor viejo cuando hay varias actualizaciones seguidas.",
+  "c": "const [count, setCount] = useState(0);\n\nfunction sumarTres() {\n  setCount(c => c + 1);\n  setCount(c => c + 1);\n  setCount(c => c + 1); // termina en +3\n}"
+ },
+ {
+  "id": "react-1",
+  "t": "q",
+  "h": "¿Para qué sirve la prop key en una lista?",
+  "o": [
+   "Para dar estilos",
+   "Para que React identifique cada elemento entre renders",
+   "Para ordenar la lista",
+   "Es opcional y no hace nada"
+  ],
+  "a": 1,
+  "e": "Con una key estable (como un id) React sabe qué elemento cambió, se movió o se borró. Evita usar el índice si la lista se reordena."
+ },
+ {
+  "id": "react-2",
+  "t": "t",
+  "h": "Si puedes calcularlo, no lo guardes en estado",
+  "b": "Un valor que sale de props o de otro estado se calcula al renderizar. Sincronizarlo con useEffect causa renders extra y errores.",
+  "c": "// Mal: estado + useEffect para filtrar\n// Bien:\nconst visibles = todos.filter(t => !t.hecho);"
+ },
+ {
+  "id": "react-3",
+  "t": "q",
+  "h": "¿Cuándo se ejecuta useEffect(fn, [])?",
+  "o": [
+   "En cada render",
+   "Solo después del primer render (montaje)",
+   "Antes del primer render",
+   "Nunca"
+  ],
+  "a": 1,
+  "e": "Con un array vacío corre tras montar el componente. En desarrollo con StrictMode se ejecuta dos veces para ayudarte a detectar efectos sin limpieza."
+ },
+ {
+  "id": "react-4",
+  "t": "l",
+  "h": "Crea tu propio hook",
+  "b": "Un hook personalizado es una función que empieza por use y usa otros hooks. Sirve para reutilizar lógica, no interfaz.",
+  "c": "function useToggle(inicial = false) {\n  const [on, setOn] = useState(inicial);\n  const toggle = () => setOn(v => !v);\n  return [on, toggle];\n}\n\nconst [abierto, toggleMenu] = useToggle();"
+ },
+ {
+  "id": "react-5",
+  "t": "l",
+  "h": "React Compiler: memoización automática",
+  "b": "React Compiler 1.0 es estable: analiza tus componentes al compilar y memoiza por ti. En código nuevo ya casi no necesitas useMemo, useCallback ni memo. Sus reglas viven en eslint-plugin-react-hooks; el compilador se salta los archivos con violaciones, así que corre el linter primero.",
+  "c": "// Sin useMemo: el compilador evita recalcular\nfunction Lista({ items, filtro }) {\n  const visibles = items.filter(i => i.tipo === filtro);\n  return visibles.map(i => <Item key={i.id} {...i} />);\n}",
+  "v": "Compiler 1.0",
+  "doc": "https://react.dev/learn/react-compiler"
+ },
+ {
+  "id": "react-6",
+  "t": "l",
+  "h": "useEffectEvent",
+  "b": "Separa la lógica que lee valores recientes pero no debe reiniciar el efecto. Aquí cambiar el tema no reconecta el chat. Llámalo solo desde dentro de efectos.",
+  "c": "function Chat({ roomId, theme }) {\n  const onConectado = useEffectEvent(() => {\n    avisar('Conectado', theme);\n  });\n\n  useEffect(() => {\n    const c = crearConexion(roomId);\n    c.on('connected', () => onConectado());\n    c.connect();\n    return () => c.disconnect();\n  }, [roomId]);\n}",
+  "v": "React 19.2+",
+  "doc": "https://react.dev/reference/react/useEffectEvent"
+ },
+ {
+  "id": "react-7",
+  "t": "l",
+  "h": "<Activity> para ocultar sin perder estado",
+  "b": "Con mode=\"hidden\" la interfaz se oculta, sus efectos se desmontan y las actualizaciones bajan de prioridad, pero el estado se conserva. Útil para pestañas.",
+  "c": "<Activity mode={pestana === 'perfil' ? 'visible' : 'hidden'}>\n  <Perfil />\n</Activity>",
+  "v": "React 19.2+",
+  "doc": "https://react.dev/reference/react/Activity"
+ },
+ {
+  "id": "react-8",
+  "t": "l",
+  "h": "Formularios con Actions y useActionState",
+  "b": "Pasa una función a la prop action de un form. useActionState te da el resultado y si está pendiente.",
+  "c": "function CambiarNombre() {\n  const [error, enviar, pendiente] = useActionState(\n    async (_prev, formData) => {\n      return await actualizarNombre(formData.get('nombre'));\n    },\n    null,\n  );\n  return (\n    <form action={enviar}>\n      <input name=\"nombre\" />\n      <button disabled={pendiente}>Guardar</button>\n      {error && <p>{error}</p>}\n    </form>\n  );\n}",
+  "v": "React 19+",
+  "doc": "https://react.dev/reference/react/useActionState"
+ },
+ {
+  "id": "react-9",
+  "t": "q",
+  "h": "En React 19, ¿cómo pasas un ref a tu componente de función?",
+  "o": [
+   "Envolviéndolo en forwardRef, es obligatorio",
+   "Como una prop normal llamada ref",
+   "No se puede"
+  ],
+  "a": 1,
+  "e": "Desde React 19, ref es una prop más en componentes de función. forwardRef queda para código antiguo.",
+  "v": "React 19+",
+  "doc": "https://react.dev/blog/2024/12/05/react-19"
+ },
+ {
+  "id": "react-10",
+  "t": "q",
+  "h": "¿Por qué en desarrollo tu efecto se ejecuta dos veces?",
+  "o": [
+   "Es un bug de React",
+   "StrictMode monta, desmonta y vuelve a montar para detectar efectos sin limpieza",
+   "Porque falta el array de dependencias"
+  ],
+  "a": 1,
+  "e": "Solo pasa en desarrollo. Si tu efecto falla con esto, le falta la función de limpieza.",
+  "doc": "https://react.dev/reference/react/StrictMode"
+ }
+]

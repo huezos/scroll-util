@@ -1,0 +1,76 @@
+[
+ {
+  "id": "flask-0",
+  "t": "l",
+  "h": "Rutas con conversores",
+  "b": "Los conversores validan y convierten el parámetro de la URL antes de llegar a tu función.",
+  "c": "@app.get('/usuarios/<int:user_id>')\ndef ver(user_id):\n    return {'id': user_id}  # Flask lo convierte a JSON"
+ },
+ {
+  "id": "flask-1",
+  "t": "q",
+  "h": "Si visitas /usuarios/abc con la ruta <int:user_id>, ¿qué pasa?",
+  "o": [
+   "user_id vale \"abc\"",
+   "404 Not Found",
+   "500 Internal Error"
+  ],
+  "a": 1,
+  "e": "El conversor int no coincide, así que ninguna ruta encaja y Flask responde 404."
+ },
+ {
+  "id": "flask-2",
+  "t": "t",
+  "h": "App factory + blueprints",
+  "b": "Crea la app dentro de create_app() y divide las rutas en blueprints. Facilita los tests y las configuraciones por entorno."
+ },
+ {
+  "id": "flask-3",
+  "t": "l",
+  "h": "Leer JSON y responder con código",
+  "b": "request.get_json() lee el cuerpo. Devuelve una tupla (datos, código) para cambiar el estado.",
+  "c": "from flask import request\n\n@app.post('/tareas')\ndef crear():\n    datos = request.get_json()\n    tarea = guardar(datos['titulo'])\n    return {'id': tarea.id}, 201",
+  "doc": "https://flask.palletsprojects.com/en/stable/quickstart/"
+ },
+ {
+  "id": "flask-4",
+  "t": "q",
+  "h": "¿Para qué sirve url_for(\"perfil\", user_id=3)?",
+  "o": [
+   "Redirige al perfil",
+   "Construye la URL de la vista perfil a partir de su nombre",
+   "Registra una ruta"
+  ],
+  "a": 1,
+  "e": "Si cambias la ruta, los enlaces generados con url_for siguen funcionando. Combínalo con redirect(url_for(...)).",
+  "doc": "https://flask.palletsprojects.com/en/stable/quickstart/#url-building"
+ },
+ {
+  "id": "flask-5",
+  "t": "t",
+  "h": "Modo debug solo en local",
+  "b": "Usa flask run --debug en desarrollo. El depurador interactivo permite ejecutar código: nunca lo actives en producción.",
+  "doc": "https://flask.palletsprojects.com/en/stable/quickstart/#debug-mode"
+ },
+ {
+  "id": "flask-6",
+  "t": "l",
+  "h": "Blueprints para separar módulos",
+  "b": "Un blueprint agrupa rutas relacionadas y se registra en la app con un prefijo.",
+  "c": "# auth.py\nbp = Blueprint('auth', __name__, url_prefix='/auth')\n\n@bp.route('/login', methods=['GET', 'POST'])\ndef login(): ...\n\n# en create_app()\napp.register_blueprint(auth.bp)",
+  "doc": "https://flask.palletsprojects.com/en/stable/blueprints/"
+ },
+ {
+  "id": "flask-7",
+  "t": "q",
+  "h": "¿Dónde guarda Flask los datos de session por defecto?",
+  "o": [
+   "En la base de datos",
+   "En una cookie firmada en el navegador",
+   "En la memoria del servidor"
+  ],
+  "a": 1,
+  "e": "Va firmada con SECRET_KEY: el usuario puede leerla pero no modificarla. No guardes ahí datos sensibles.",
+  "doc": "https://flask.palletsprojects.com/en/stable/quickstart/#sessions"
+ }
+]

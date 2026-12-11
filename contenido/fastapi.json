@@ -1,0 +1,87 @@
+[
+ {
+  "id": "fastapi-0",
+  "t": "l",
+  "h": "Validación automática con Pydantic",
+  "b": "Declara el cuerpo con un modelo y FastAPI valida, convierte y documenta en /docs.",
+  "c": "from fastapi import FastAPI\nfrom pydantic import BaseModel\n\napp = FastAPI()\n\nclass Tarea(BaseModel):\n    titulo: str\n    prioridad: int = 1\n\n@app.post('/tareas')\ndef crear(t: Tarea):\n    return {'ok': True, 'tarea': t}"
+ },
+ {
+  "id": "fastapi-1",
+  "t": "q",
+  "h": "¿Qué código devuelve FastAPI si el cuerpo no pasa la validación?",
+  "o": [
+   "400",
+   "404",
+   "422",
+   "500"
+  ],
+  "a": 2,
+  "e": "422 Unprocessable Entity, con un detalle de qué campo falló y por qué."
+ },
+ {
+  "id": "fastapi-2",
+  "t": "t",
+  "h": "Depends para lógica compartida",
+  "b": "Sesiones de base de datos, usuario actual o paginación van en funciones que inyectas con Depends(). Se prueban y reemplazan fácil en tests."
+ },
+ {
+  "id": "fastapi-3",
+  "t": "l",
+  "h": "Dependencias con Annotated",
+  "b": "La forma recomendada: define el tipo una vez con Annotated y reutilízalo en todos los endpoints.",
+  "c": "from typing import Annotated\nfrom fastapi import Depends\n\nSessionDep = Annotated[Session, Depends(get_session)]\n\n@app.get('/tareas')\ndef listar(db: SessionDep):\n    return db.exec(select(Tarea)).all()",
+  "doc": "https://fastapi.tiangolo.com/tutorial/dependencies/"
+ },
+ {
+  "id": "fastapi-4",
+  "t": "q",
+  "h": "Tu endpoint usa una librería bloqueante (sin await). ¿Cómo lo declaras?",
+  "o": [
+   "async def",
+   "def normal",
+   "Da igual"
+  ],
+  "a": 1,
+  "e": "Con def, FastAPI lo ejecuta en un pool de hilos. Una llamada bloqueante dentro de async def congelaría el servidor entero.",
+  "doc": "https://fastapi.tiangolo.com/async/"
+ },
+ {
+  "id": "fastapi-5",
+  "t": "l",
+  "h": "response_model para filtrar la salida",
+  "b": "Declara qué devuelve el endpoint. FastAPI quita los campos que no están en el modelo, como la contraseña.",
+  "c": "class UserOut(BaseModel):\n    id: int\n    email: str\n\n@app.get('/users/{id}', response_model=UserOut)\ndef ver(id: int):\n    return db.get_user(id)  # aunque tenga hashed_password",
+  "doc": "https://fastapi.tiangolo.com/tutorial/response-model/"
+ },
+ {
+  "id": "fastapi-6",
+  "t": "q",
+  "h": "En def buscar(item_id: int, q: str | None = None), ¿qué es q?",
+  "c": "@app.get('/items/{item_id}')",
+  "o": [
+   "Un parámetro de ruta",
+   "Un query param opcional (?q=...)",
+   "El cuerpo de la petición"
+  ],
+  "a": 1,
+  "e": "Lo que aparece en la ruta es parámetro de ruta; los tipos simples que no aparecen son query params.",
+  "doc": "https://fastapi.tiangolo.com/tutorial/query-params/"
+ },
+ {
+  "id": "fastapi-7",
+  "t": "t",
+  "h": "Errores con HTTPException",
+  "b": "Lanza HTTPException con el código y el detalle; FastAPI lo convierte en una respuesta JSON.",
+  "c": "from fastapi import HTTPException\n\nif tarea is None:\n    raise HTTPException(status_code=404, detail='Tarea no encontrada')",
+  "doc": "https://fastapi.tiangolo.com/tutorial/handling-errors/"
+ },
+ {
+  "id": "fastapi-8",
+  "t": "l",
+  "h": "lifespan para arrancar y apagar",
+  "b": "Abre conexiones o carga modelos al iniciar y ciérralos al terminar, en un solo lugar.",
+  "c": "from contextlib import asynccontextmanager\n\n@asynccontextmanager\nasync def lifespan(app: FastAPI):\n    app.state.db = await conectar()\n    yield\n    await app.state.db.close()\n\napp = FastAPI(lifespan=lifespan)",
+  "doc": "https://fastapi.tiangolo.com/advanced/events/"
+ }
+]

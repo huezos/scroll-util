@@ -1,0 +1,87 @@
+[
+ {
+  "id": "angular-0",
+  "t": "l",
+  "h": "Signals para estado reactivo",
+  "b": "signal guarda un valor, computed deriva otros, y la plantilla se actualiza sola.",
+  "c": "count = signal(0);\ndoble = computed(() => this.count() * 2);\n\nsumar() {\n  this.count.update(c => c + 1);\n}"
+ },
+ {
+  "id": "angular-1",
+  "t": "q",
+  "h": "En el nuevo control flow, ¿qué exige @for?",
+  "o": [
+   "Un índice",
+   "Una expresión track",
+   "Un pipe async",
+   "Nada"
+  ],
+  "a": 1,
+  "e": "@for (item of items; track item.id) { ... }. track le dice a Angular cómo identificar cada elemento."
+ },
+ {
+  "id": "angular-2",
+  "t": "t",
+  "h": "Cierra tus suscripciones",
+  "b": "Usa takeUntilDestroyed() o el pipe async para que los observables se limpien al destruir el componente y no tengas fugas de memoria."
+ },
+ {
+  "id": "angular-3",
+  "t": "l",
+  "h": "Angular sin zone.js",
+  "b": "Desde Angular 21 las apps nuevas son zoneless por defecto: la detección de cambios la disparan los signals, los eventos de la plantilla y el pipe async, no zone.js.",
+  "c": "// Actualizar un signal basta para refrescar la vista\nguardado = signal(false);\n\nasync guardar() {\n  await this.api.guardar();\n  this.guardado.set(true);\n}",
+  "v": "Angular 21+",
+  "doc": "https://angular.dev/guide/zoneless"
+ },
+ {
+  "id": "angular-4",
+  "t": "l",
+  "h": "input() y output() basados en signals",
+  "b": "Declara entradas y salidas como funciones. Las entradas son signals de solo lectura.",
+  "c": "export class Tarjeta {\n  titulo = input.required<string>();\n  destacado = input(false);\n  elegir = output<string>();\n\n  clic() { this.elegir.emit(this.titulo()); }\n}",
+  "doc": "https://angular.dev/guide/components/inputs"
+ },
+ {
+  "id": "angular-5",
+  "t": "l",
+  "h": "Inyección con inject()",
+  "b": "inject() obtiene dependencias sin constructor. Funciona en componentes, servicios, guards funcionales e interceptores.",
+  "c": "export class Perfil {\n  private http = inject(HttpClient);\n  private ruta = inject(ActivatedRoute);\n}",
+  "doc": "https://angular.dev/guide/di"
+ },
+ {
+  "id": "angular-6",
+  "t": "q",
+  "h": "¿Para qué sirve el bloque @defer?",
+  "o": [
+   "Retrasar un setTimeout",
+   "Cargar de forma diferida una parte de la plantilla y sus dependencias",
+   "Esperar una promesa en la plantilla"
+  ],
+  "a": 1,
+  "e": "@defer (on viewport) { <Comentarios /> } separa ese código en otro chunk y lo carga cuando se cumple el disparador.",
+  "doc": "https://angular.dev/guide/templates/defer"
+ },
+ {
+  "id": "angular-7",
+  "t": "t",
+  "h": "Vitest es el runner de tests por defecto",
+  "b": "Los proyectos nuevos de Angular 21 usan Vitest en lugar de Karma y Jasmine: arranca más rápido y la sintaxis expect es la misma que conoces.",
+  "v": "Angular 21+",
+  "doc": "https://angular.dev/guide/testing"
+ },
+ {
+  "id": "angular-8",
+  "t": "q",
+  "h": "¿Qué devuelve computed(() => ...)?",
+  "o": [
+   "Un signal escribible",
+   "Un signal de solo lectura que se recalcula cuando cambian sus dependencias",
+   "Un Observable"
+  ],
+  "a": 1,
+  "e": "computed es perezoso y memoizado. Para escribir, usa signal o linkedSignal.",
+  "doc": "https://angular.dev/guide/signals"
+ }
+]

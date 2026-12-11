@@ -1,0 +1,96 @@
+[
+ {
+  "id": "django-0",
+  "t": "l",
+  "h": "Evita el problema N+1 con select_related",
+  "b": "Las QuerySets son perezosas. Si accedes a una ForeignKey dentro de un bucle haces una consulta por fila. select_related hace un JOIN.",
+  "c": "# 1 consulta en vez de N+1\nposts = Post.objects.select_related('autor')\nfor p in posts:\n    print(p.autor.nombre)"
+ },
+ {
+  "id": "django-1",
+  "t": "q",
+  "h": "Para una relación ManyToMany, ¿qué usas?",
+  "o": [
+   "select_related",
+   "prefetch_related",
+   "values_list",
+   "annotate"
+  ],
+  "a": 1,
+  "e": "prefetch_related hace una consulta aparte por relación y las une en Python; select_related solo sirve para ForeignKey y OneToOne."
+ },
+ {
+  "id": "django-2",
+  "t": "q",
+  "h": "¿Qué comando crea los archivos de migración?",
+  "o": [
+   "python manage.py migrate",
+   "python manage.py makemigrations",
+   "django-admin startapp",
+   "python manage.py syncdb"
+  ],
+  "a": 1,
+  "e": "makemigrations genera los archivos a partir de tus modelos; migrate los aplica a la base de datos."
+ },
+ {
+  "id": "django-3",
+  "t": "t",
+  "h": "SECRET_KEY y DEBUG fuera del código",
+  "b": "Léelos de variables de entorno. Nunca subas DEBUG = True a producción: expone el código y la configuración en las páginas de error."
+ },
+ {
+  "id": "django-4",
+  "t": "l",
+  "h": "Template partials",
+  "b": "Django 6.0 trae fragmentos con nombre dentro de una misma plantilla. Puedes renderizarlos solos, ideal para htmx.",
+  "c": "{% partialdef tarjeta %}\n  <li>{{ item.nombre }}</li>\n{% endpartialdef %}\n\n{% for item in items %}{% partial tarjeta %}{% endfor %}\n\n# en la vista: render(request, 'lista.html#tarjeta', {'item': item})",
+  "v": "Django 6.0",
+  "doc": "https://docs.djangoproject.com/en/6.0/releases/6.0/"
+ },
+ {
+  "id": "django-5",
+  "t": "l",
+  "h": "Tareas en segundo plano integradas",
+  "b": "Django 6.0 incluye un framework de tareas para definirlas y encolarlas. La ejecución la hace un worker externo; los backends incluidos son para desarrollo y pruebas.",
+  "c": "from django.tasks import task\n\n@task\ndef enviar_bienvenida(user_id):\n    ...\n\nenviar_bienvenida.enqueue(user.id)",
+  "v": "Django 6.0",
+  "doc": "https://docs.djangoproject.com/en/6.0/topics/tasks/"
+ },
+ {
+  "id": "django-6",
+  "t": "t",
+  "h": "Content Security Policy sin paquetes extra",
+  "b": "Django 6.0 trae ContentSecurityPolicyMiddleware y el ajuste SECURE_CSP para defenderte de XSS. Empieza con SECURE_CSP_REPORT_ONLY para ver qué se rompería.",
+  "v": "Django 6.0",
+  "doc": "https://docs.djangoproject.com/en/6.0/ref/csp/"
+ },
+ {
+  "id": "django-7",
+  "t": "q",
+  "h": "Dos peticiones restan stock a la vez. ¿Cuál evita la condición de carrera?",
+  "o": [
+   "p.stock -= 1; p.save()",
+   "Producto.objects.filter(pk=pk).update(stock=F('stock') - 1)",
+   "Usar un for"
+  ],
+  "a": 1,
+  "e": "F() hace la resta en la base de datos, en una sola consulta atómica, sin leer el valor antes.",
+  "doc": "https://docs.djangoproject.com/en/6.0/ref/models/expressions/#f-expressions"
+ },
+ {
+  "id": "django-8",
+  "t": "t",
+  "h": "get_object_or_404",
+  "b": "Busca un objeto y responde 404 si no existe, en una línea.",
+  "c": "from django.shortcuts import get_object_or_404\n\ndef detalle(request, pk):\n    post = get_object_or_404(Post, pk=pk, publicado=True)",
+  "doc": "https://docs.djangoproject.com/en/6.0/topics/http/shortcuts/"
+ },
+ {
+  "id": "django-9",
+  "t": "l",
+  "h": "Vistas genéricas basadas en clases",
+  "b": "ListView y DetailView resuelven los casos comunes: consulta, paginación y plantilla.",
+  "c": "class PostList(ListView):\n    model = Post\n    paginate_by = 20\n    queryset = Post.objects.filter(publicado=True)",
+  "doc": "https://docs.djangoproject.com/en/6.0/ref/class-based-views/generic-display/"
+ }
+]

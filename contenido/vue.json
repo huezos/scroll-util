@@ -1,0 +1,101 @@
+[
+ {
+  "id": "vue-0",
+  "t": "l",
+  "h": "ref y su .value",
+  "b": "ref envuelve un valor reactivo. En el script accedes con .value; en la plantilla Vue lo desenvuelve solo.",
+  "c": "<script setup>\nimport { ref, computed } from 'vue'\nconst count = ref(0)\nconst doble = computed(() => count.value * 2)\n</script>\n\n<template>\n  <button @click=\"count++\">{{ count }} → {{ doble }}</button>\n</template>"
+ },
+ {
+  "id": "vue-1",
+  "t": "q",
+  "h": "¿Qué ventaja tiene computed frente a un método?",
+  "o": [
+   "Ninguna",
+   "Se guarda en caché y solo se recalcula si cambian sus dependencias",
+   "Se ejecuta en el servidor"
+  ],
+  "a": 1,
+  "e": "Un método se ejecuta en cada render; computed reutiliza el resultado mientras sus refs no cambien."
+ },
+ {
+  "id": "vue-2",
+  "t": "t",
+  "h": "No mezcles v-if y v-for en el mismo elemento",
+  "b": "v-if tiene prioridad y no ve la variable del bucle. Filtra antes con un computed, o pon v-if en un <template> interno. Y siempre :key en v-for."
+ },
+ {
+  "id": "vue-3",
+  "t": "q",
+  "h": "En <script setup>, ¿cómo declaras los eventos que emite el componente?",
+  "o": [
+   "this.$emit",
+   "defineEmits",
+   "useEmit",
+   "emits: [] en data()"
+  ],
+  "a": 1,
+  "e": "const emit = defineEmits(['guardar']); y luego emit('guardar', datos)."
+ },
+ {
+  "id": "vue-4",
+  "t": "l",
+  "h": "Desestructurar props manteniendo la reactividad",
+  "b": "Desde Vue 3.5 puedes desestructurar defineProps y poner valores por defecto con sintaxis normal de JavaScript.",
+  "c": "<script setup lang=\"ts\">\nconst { titulo, max = 10 } = defineProps<{\n  titulo: string\n  max?: number\n}>()\n</script>",
+  "v": "Vue 3.5+",
+  "doc": "https://vuejs.org/guide/components/props.html#reactive-props-destructure"
+ },
+ {
+  "id": "vue-5",
+  "t": "l",
+  "h": "useTemplateRef",
+  "b": "Obtiene un elemento del template por su atributo ref, con un nombre explícito.",
+  "c": "<script setup>\nimport { useTemplateRef, onMounted } from 'vue'\nconst input = useTemplateRef('buscador')\nonMounted(() => input.value.focus())\n</script>\n\n<template><input ref=\"buscador\" /></template>",
+  "v": "Vue 3.5+",
+  "doc": "https://vuejs.org/guide/essentials/template-refs.html"
+ },
+ {
+  "id": "vue-6",
+  "t": "l",
+  "h": "v-model en tus componentes con defineModel",
+  "b": "defineModel crea una ref enlazada al v-model del padre. Adiós a la pareja prop + emit manual.",
+  "c": "<!-- Contador.vue -->\n<script setup>\nconst valor = defineModel({ default: 0 })\n</script>\n<template><button @click=\"valor++\">{{ valor }}</button></template>\n\n<!-- Padre -->\n<Contador v-model=\"cantidad\" />",
+  "v": "Vue 3.4+",
+  "doc": "https://vuejs.org/guide/components/v-model.html"
+ },
+ {
+  "id": "vue-7",
+  "t": "q",
+  "h": "¿Qué diferencia a watchEffect de watch?",
+  "o": [
+   "watchEffect detecta solo qué refs lee y se ejecuta de inmediato",
+   "watchEffect solo vigila un valor",
+   "Son idénticos"
+  ],
+  "a": 0,
+  "e": "watch necesita que le digas qué vigilar y te da el valor nuevo y el anterior. watchEffect rastrea sus dependencias automáticamente.",
+  "doc": "https://vuejs.org/guide/essentials/watchers.html#watcheffect"
+ },
+ {
+  "id": "vue-8",
+  "t": "t",
+  "h": "Estado global con Pinia",
+  "b": "Pinia es la librería oficial de estado para Vue. Una store en estilo setup se escribe igual que un componente.",
+  "c": "export const useCarrito = defineStore('carrito', () => {\n  const items = ref([])\n  const total = computed(() => items.value.reduce((s, i) => s + i.precio, 0))\n  function agregar(item) { items.value.push(item) }\n  return { items, total, agregar }\n})",
+  "doc": "https://pinia.vuejs.org/core-concepts/"
+ },
+ {
+  "id": "vue-9",
+  "t": "q",
+  "h": "¿Para qué sirven provide e inject?",
+  "o": [
+   "Para llamar a una API",
+   "Para pasar datos a descendientes profundos sin pasarlos prop por prop",
+   "Para registrar plugins globales"
+  ],
+  "a": 1,
+  "e": "Un ancestro hace provide y cualquier descendiente hace inject, sin \"prop drilling\".",
+  "doc": "https://vuejs.org/guide/components/provide-inject.html"
+ }
+]

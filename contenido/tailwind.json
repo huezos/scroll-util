@@ -1,0 +1,82 @@
+[
+ {
+  "id": "tailwind-0",
+  "t": "l",
+  "h": "Diseño responsive con prefijos",
+  "b": "Tailwind es mobile first: la clase sin prefijo aplica a todo, y md:, lg: añaden cambios desde ese ancho hacia arriba.",
+  "c": "<div class=\"grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4\">\n  ...\n</div>"
+ },
+ {
+  "id": "tailwind-1",
+  "t": "q",
+  "h": "¿Por qué falla className={\"bg-\" + color + \"-500\"}?",
+  "o": [
+   "La sintaxis es incorrecta",
+   "Tailwind escanea el texto y no ve la clase completa, así que no la genera",
+   "Solo funciona con colores grises"
+  ],
+  "a": 1,
+  "e": "Usa nombres completos: un objeto { rojo: \"bg-red-500\", azul: \"bg-blue-500\" } y elige de ahí."
+ },
+ {
+  "id": "tailwind-2",
+  "t": "t",
+  "h": "Estados con prefijos",
+  "b": "hover:, focus-visible:, disabled: y dark: aplican estilos por estado sin escribir CSS.",
+  "c": "<button class=\"bg-sky-600 hover:bg-sky-700 focus-visible:ring-2 disabled:opacity-50\">\n  Guardar\n</button>"
+ },
+ {
+  "id": "tailwind-3",
+  "t": "l",
+  "h": "Tailwind v4: configuración en CSS",
+  "b": "Ya no necesitas tailwind.config.js. Importas Tailwind y defines tus tokens con @theme; cada variable genera utilidades.",
+  "c": "@import \"tailwindcss\";\n\n@theme {\n  --color-marca: #ff2e7e;\n  --font-display: \"Space Grotesk\", sans-serif;\n}\n\n/* ya puedes usar bg-marca y font-display */",
+  "v": "Tailwind v4",
+  "doc": "https://tailwindcss.com/docs/theme"
+ },
+ {
+  "id": "tailwind-4",
+  "t": "q",
+  "h": "¿Cómo incluyes Tailwind v4 en tu CSS?",
+  "o": [
+   "@tailwind base; @tailwind components; @tailwind utilities;",
+   "@import \"tailwindcss\";",
+   "<script src=\"tailwind.js\">"
+  ],
+  "a": 1,
+  "e": "En v4 basta una línea @import. Las directivas @tailwind eran de v3.",
+  "v": "Tailwind v4",
+  "doc": "https://tailwindcss.com/docs/installation"
+ },
+ {
+  "id": "tailwind-5",
+  "t": "l",
+  "h": "Container queries integradas",
+  "b": "Adapta un componente al ancho de su contenedor, no de la pantalla. Marca el padre con @container y usa @sm:, @md:...",
+  "c": "<div class=\"@container\">\n  <article class=\"flex flex-col @md:flex-row gap-4\">\n    ...\n  </article>\n</div>",
+  "v": "Tailwind v4",
+  "doc": "https://tailwindcss.com/docs/responsive-design#container-queries"
+ },
+ {
+  "id": "tailwind-6",
+  "t": "t",
+  "h": "Modo oscuro controlado por clase",
+  "b": "Por defecto dark: sigue la preferencia del sistema. Para un botón de tema, redefine la variante.",
+  "c": "@import \"tailwindcss\";\n@custom-variant dark (&:where(.dark, .dark *));",
+  "v": "Tailwind v4",
+  "doc": "https://tailwindcss.com/docs/dark-mode"
+ },
+ {
+  "id": "tailwind-7",
+  "t": "q",
+  "h": "¿Qué hace la clase size-10?",
+  "o": [
+   "Cambia el tamaño de la fuente",
+   "Pone ancho y alto de 2.5rem",
+   "Escala el elemento al 10%"
+  ],
+  "a": 1,
+  "e": "size-* fija width y height a la vez. Perfecto para iconos y avatares.",
+  "doc": "https://tailwindcss.com/docs/width"
+ }
+]

@@ -1,0 +1,146 @@
+[
+ {
+  "id": "php-0",
+  "t": "l",
+  "h": "match en lugar de switch",
+  "b": "match (PHP 8) es una expresión: devuelve un valor, compara con === y no necesita break.",
+  "c": "$mensaje = match ($status) {\n    200, 201 => 'Correcto',\n    404      => 'No encontrado',\n    default  => 'Error',\n};"
+ },
+ {
+  "id": "php-1",
+  "t": "q",
+  "h": "¿Qué hace $nombre = $_GET['nombre'] ?? 'Invitado'?",
+  "o": [
+   "Lanza un aviso si no existe la clave",
+   "Usa \"Invitado\" si la clave no existe o es null",
+   "Usa \"Invitado\" si el valor es una cadena vacía"
+  ],
+  "a": 1,
+  "e": "El operador ?? comprueba isset(): si no existe o es null usa el valor de respaldo, sin avisos. Una cadena vacía sí cuenta como valor."
+ },
+ {
+  "id": "php-2",
+  "t": "t",
+  "h": "declare(strict_types=1) en cada archivo",
+  "b": "Sin él, PHP convierte \"5\" en 5 en silencio al pasarlo a una función con int. Con él obtienes un TypeError y detectas el fallo antes.",
+  "c": "<?php\ndeclare(strict_types=1);"
+ },
+ {
+  "id": "php-3",
+  "t": "l",
+  "h": "Promoción de propiedades en el constructor",
+  "b": "Declara y asigna propiedades directamente en los parámetros del constructor. Combínalo con readonly (PHP 8.1).",
+  "c": "final class Usuario {\n    public function __construct(\n        public readonly int $id,\n        public readonly string $email,\n    ) {}\n}"
+ },
+ {
+  "id": "php-4",
+  "t": "q",
+  "h": "¿Qué devuelve '0' == false en PHP?",
+  "o": [
+   "true",
+   "false",
+   "null",
+   "Error"
+  ],
+  "a": 0,
+  "e": "Con == la cadena \"0\" se convierte a false. Por eso conviene usar === casi siempre."
+ },
+ {
+  "id": "php-5",
+  "t": "t",
+  "h": "Usa Composer y el autoload PSR-4",
+  "b": "Olvídate de require manuales: define tu namespace en composer.json, ejecuta composer dump-autoload y carga solo vendor/autoload.php."
+ },
+ {
+  "id": "php-6",
+  "t": "l",
+  "h": "Operador pipe |>",
+  "b": "PHP 8.5 permite pasar un valor por una cadena de funciones, de izquierda a derecha, en lugar de anidarlas.",
+  "c": "$slug = '  Hola Mundo PHP  '\n    |> trim(...)\n    |> strtolower(...)\n    |> (fn($s) => str_replace(' ', '-', $s));\n// 'hola-mundo-php'",
+  "v": "PHP 8.5",
+  "doc": "https://www.php.net/releases/8.5/en.php"
+ },
+ {
+  "id": "php-7",
+  "t": "t",
+  "h": "array_first y array_last",
+  "b": "PHP 8.5 añade funciones para obtener el primer y el último valor de un array, sin mover el puntero interno como reset() y end().",
+  "c": "$pasos = ['idea', 'código', 'deploy'];\narray_first($pasos); // 'idea'\narray_last($pasos);  // 'deploy'",
+  "v": "PHP 8.5",
+  "doc": "https://www.php.net/releases/8.5/en.php"
+ },
+ {
+  "id": "php-8",
+  "t": "l",
+  "h": "Enums con valores",
+  "b": "Los backed enums tienen un valor string o int. from() lanza un error con valores inválidos; tryFrom() devuelve null.",
+  "c": "enum Estado: string {\n    case Activo = 'activo';\n    case Baja = 'baja';\n\n    public function etiqueta(): string {\n        return match ($this) {\n            self::Activo => 'Activo',\n            self::Baja => 'Dado de baja',\n        };\n    }\n}\n\nEstado::tryFrom($_GET['e'] ?? '')?->etiqueta();",
+  "v": "PHP 8.1+",
+  "doc": "https://www.php.net/manual/en/language.enumerations.php"
+ },
+ {
+  "id": "php-9",
+  "t": "q",
+  "h": "¿Qué devuelve strlen(...)?",
+  "o": [
+   "La longitud de una cadena vacía",
+   "Un Closure que llama a strlen",
+   "Un error de sintaxis"
+  ],
+  "a": 1,
+  "e": "La sintaxis de callable de primera clase crea un Closure a partir de cualquier función o método. Se usa mucho con array_map y con el operador pipe.",
+  "doc": "https://www.php.net/manual/en/functions.first_class_callable_syntax.php"
+ },
+ {
+  "id": "php-10",
+  "t": "l",
+  "h": "Argumentos con nombre",
+  "b": "Pasa solo los argumentos que te importan, en cualquier orden. El código se lee solo.",
+  "c": "str_pad(string: '7', length: 3, pad_string: '0', pad_type: STR_PAD_LEFT);\n// '007'\n\nhtmlspecialchars($texto, double_encode: false);",
+  "doc": "https://www.php.net/manual/en/functions.arguments.php#functions.named-arguments"
+ },
+ {
+  "id": "php-11",
+  "t": "q",
+  "h": "Si $user es null, ¿qué devuelve $user?->direccion()?->ciudad?",
+  "o": [
+   "Lanza un Error",
+   "null",
+   "Una cadena vacía"
+  ],
+  "a": 1,
+  "e": "El operador nullsafe corta la cadena en cuanto encuentra null y devuelve null.",
+  "doc": "https://www.php.net/manual/en/language.oop5.basic.php#language.oop5.basic.nullsafe"
+ },
+ {
+  "id": "php-12",
+  "t": "t",
+  "h": "Contraseñas: password_hash, nunca md5",
+  "b": "password_hash usa un algoritmo lento con sal automática. Para comprobar, password_verify.",
+  "c": "$hash = password_hash($clave, PASSWORD_DEFAULT);\n\nif (password_verify($intento, $hash)) {\n    // correcto\n}",
+  "doc": "https://www.php.net/manual/en/function.password-hash.php"
+ },
+ {
+  "id": "php-13",
+  "t": "l",
+  "h": "Property hooks",
+  "b": "Desde PHP 8.4 una propiedad puede tener lógica al leer o escribir, sin getters ni setters.",
+  "c": "class Usuario {\n    public string $email {\n        set => strtolower(trim($value));\n    }\n}\n\n$u = new Usuario();\n$u->email = '  ANA@Mail.com ';\necho $u->email; // 'ana@mail.com'",
+  "v": "PHP 8.4+",
+  "doc": "https://www.php.net/manual/en/language.oop5.property-hooks.php"
+ },
+ {
+  "id": "php-14",
+  "t": "q",
+  "h": "¿Qué evitan las consultas preparadas de PDO?",
+  "c": "$st = $pdo->prepare('SELECT * FROM users WHERE email = ?');\n$st->execute([$email]);",
+  "o": [
+   "Errores de conexión",
+   "Inyección SQL",
+   "Consultas lentas"
+  ],
+  "a": 1,
+  "e": "Los valores viajan separados del SQL, así que nunca se interpretan como código. Nunca concatenes entrada del usuario en una consulta.",
+  "doc": "https://www.php.net/manual/en/pdo.prepared-statements.php"
+ }
+]

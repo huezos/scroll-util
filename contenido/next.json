@@ -1,0 +1,88 @@
+[
+ {
+  "id": "next-0",
+  "t": "l",
+  "h": "Server Components por defecto",
+  "b": "En el App Router los componentes se renderizan en el servidor. Añade \"use client\" solo donde necesites estado, eventos o APIs del navegador.",
+  "c": "// app/productos/page.tsx (servidor)\nexport default async function Page() {\n  const res = await fetch('https://api.ejemplo.com/productos');\n  const productos = await res.json();\n  return <Lista productos={productos} />;\n}"
+ },
+ {
+  "id": "next-1",
+  "t": "q",
+  "h": "¿Dónde va el archivo de la ruta /blog/[slug]?",
+  "o": [
+   "pages/blog/slug.tsx",
+   "app/blog/[slug]/page.tsx",
+   "app/blog/slug/index.tsx",
+   "routes/blog/:slug.tsx"
+  ],
+  "a": 1,
+  "e": "En el App Router cada carpeta es un segmento, [slug] es dinámico y page.tsx hace la ruta pública."
+ },
+ {
+  "id": "next-2",
+  "t": "t",
+  "h": "Las claves secretas se quedan en el servidor",
+  "b": "Solo las variables con prefijo NEXT_PUBLIC_ llegan al navegador. Lee las demás en Server Components o Route Handlers."
+ },
+ {
+  "id": "next-3",
+  "t": "l",
+  "h": "proxy.ts reemplaza a middleware.ts",
+  "b": "En Next.js 16 el archivo middleware se renombró a proxy y corre en Node.js por defecto. Hay un codemod para migrar. Directivas como \"use cache\" no tienen efecto ahí.",
+  "c": "// proxy.ts\nimport { NextResponse, type NextRequest } from 'next/server';\n\nexport function proxy(req: NextRequest) {\n  if (!req.cookies.has('sesion')) {\n    return NextResponse.redirect(new URL('/login', req.url));\n  }\n}\n\nexport const config = { matcher: ['/panel/:path*'] };",
+  "v": "Next.js 16",
+  "doc": "https://nextjs.org/docs/app/getting-started/proxy"
+ },
+ {
+  "id": "next-4",
+  "t": "l",
+  "h": "Caché explícita con \"use cache\"",
+  "b": "Con cacheComponents activado, marcas qué funciones o componentes se guardan en caché. Lo demás se renderiza en cada petición.",
+  "c": "// next.config.ts\nexport default { cacheComponents: true };\n\n// lib/productos.ts\nexport async function getProductos() {\n  'use cache';\n  return db.productos.findMany();\n}",
+  "v": "Next.js 16",
+  "doc": "https://nextjs.org/docs/app/api-reference/directives/use-cache"
+ },
+ {
+  "id": "next-5",
+  "t": "l",
+  "h": "Server Functions para mutar datos",
+  "b": "Una función con \"use server\" se puede pasar al action de un formulario. Tras guardar, revalida la ruta.",
+  "c": "// app/tareas/actions.ts\n'use server';\nimport { revalidatePath } from 'next/cache';\n\nexport async function crearTarea(formData: FormData) {\n  await db.tarea.create({ data: { titulo: String(formData.get('titulo')) } });\n  revalidatePath('/tareas');\n}\n\n// en la página: <form action={crearTarea}>",
+  "doc": "https://nextjs.org/docs/app/getting-started/updating-data"
+ },
+ {
+  "id": "next-6",
+  "t": "q",
+  "h": "En el App Router actual, ¿qué es params en una página?",
+  "c": "export default async function Page({ params }) {\n  const { slug } = ???\n}",
+  "o": [
+   "params, un objeto normal",
+   "await params, porque es una Promise",
+   "useParams()"
+  ],
+  "a": 1,
+  "e": "Desde Next.js 15, params y searchParams son promesas en páginas y layouts. Usa await params.",
+  "doc": "https://nextjs.org/docs/app/api-reference/file-conventions/page"
+ },
+ {
+  "id": "next-7",
+  "t": "q",
+  "h": "¿Para qué sirve loading.tsx en una carpeta de ruta?",
+  "o": [
+   "Para precargar imágenes",
+   "Es el fallback de Suspense mientras carga ese segmento",
+   "Para mostrar errores"
+  ],
+  "a": 1,
+  "e": "Next envuelve la página en un Suspense con tu loading.tsx como fallback. Para errores existe error.tsx.",
+  "doc": "https://nextjs.org/docs/app/api-reference/file-conventions/loading"
+ },
+ {
+  "id": "next-8",
+  "t": "t",
+  "h": "Usa next/image y next/font",
+  "b": "next/image sirve tamaños adecuados y carga diferida; next/font aloja las fuentes en tu dominio y evita saltos de diseño. Dos mejoras gratis de rendimiento.",
+  "doc": "https://nextjs.org/docs/app/api-reference/components/image"
+ }
+]

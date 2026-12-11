@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Scroll útil</title>
+<meta name="claude:search" content="App de microlecciones de desarrollo web que reemplaza el doomscroll por un feed vertical de tarjetas cortas. Eliges lenguaje y framework (React, Vue, Next.js, Django, Laravel, Tailwind y más) y deslizas lecciones, ejercicios y consejos con enlace a la documentación oficial. Puedes crear tus propios lenguajes y herramientas, a mano o generando tarjetas con Claude. Se instala como app, funciona sin conexión y lleva racha diaria; parecido a reels o a Duolingo para programar.">
+<meta name="theme-color" content="#06222e">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#dff1f7,#06222e);--ink:light-dark(#06222e,#dff1f7);--card:light-dark(#fff,#0c3343);--soft:light-dark(#b9dfeb,#164a5e);--mute:light-dark(#3d5f6c,#9cc3d1);--pink:#ff2e7e;--ok:light-dark(#0b7a55,#4fd6a2);--bad:light-dark(#c0123c,#ff7a9e);--code:#06222e;--codeink:#dff1f7}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow:hidden;display:flex;flex-direction:column}
+h1,h2,h3{font-family:"Space Grotesk",system-ui,sans-serif;font-weight:700;line-height:1.05;margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,select:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+header{display:flex;align-items:center;gap:12px;padding:12px max(16px,4vw) 6px;flex-wrap:wrap}
+header h1{font-size:clamp(24px,4vw,32px);margin-right:auto}
+.stat{display:flex;flex-direction:column;align-items:flex-end;line-height:1.1}
+.stat b{font:700 22px "Space Grotesk",sans-serif}
+.stat span{font-size:13px;color:var(--mute)}
+.icon{min-height:44px;padding:0 14px;border-radius:22px;border:2px solid var(--ink);background:none;font-weight:600}
+.pick{padding:4px max(16px,4vw) 8px;display:flex;flex-direction:column;gap:6px}
+.row{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-block:2px}
+.row::-webkit-scrollbar{display:none}
+.chip{flex:none;min-height:40px;padding:0 16px;border-radius:20px;border:2px solid var(--soft);background:var(--card);font-weight:600;font-size:15px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.row.fw .chip[aria-pressed=true]{background:var(--pink);border-color:var(--pink);color:#fff}
+.goal{padding:0 max(16px,4vw) 8px;display:flex;align-items:center;gap:10px;font-size:14px;color:var(--mute)}
+.track{flex:1;height:10px;border-radius:5px;background:var(--soft);overflow:hidden}
+.track i{display:block;height:100%;background:var(--pink);transition:width .3s}
+#feed{flex:1;overflow-y:auto;scroll-snap-type:y mandatory;overscroll-behavior:contain;scrollbar-width:none}
+#feed::-webkit-scrollbar{display:none}
+.slot{height:100%;scroll-snap-align:start;scroll-snap-stop:always;padding:8px max(16px,4vw) 16px;display:flex;justify-content:center}
+.card{width:100%;max-width:680px;height:100%;background:var(--card);border-radius:24px;padding:clamp(20px,4vw,32px);display:flex;flex-direction:column;gap:14px;overflow-y:auto;box-shadow:0 2px 0 var(--soft)}
+.top{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mute)}
+.tag{padding:3px 12px;border-radius:12px;font-weight:600;font-size:14px;background:var(--soft);color:var(--ink)}
+.tag.quiz{background:var(--pink);color:#fff}
+.tag.tip{background:var(--ink);color:var(--bg)}
+.top .sv{margin-left:auto;min-height:44px;min-width:44px;border:0;background:none;font-size:15px;font-weight:600;color:var(--mute)}
+.top .sv[aria-pressed=true]{color:var(--pink)}
+.card h2{font-size:clamp(26px,4.4vw,38px)}
+.card p{margin:0;max-width:62ch}
+pre{margin:0;background:var(--code);color:var(--codeink);border-radius:14px;padding:14px 16px;font:14px/1.6 "JetBrains Mono",ui-monospace,monospace;overflow-x:auto}
+.opts{display:grid;gap:8px}
+.opt{text-align:left;min-height:48px;padding:10px 16px;border-radius:14px;border:2px solid var(--soft);background:none;font-size:16px}
+.opt code{font:inherit}
+.opt:hover:not(:disabled){border-color:var(--ink)}
+.opt:disabled{cursor:default}
+.opt.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,transparent)}
+.opt.wrong{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,transparent)}
+.ex{border-left:4px solid var(--soft);padding-left:12px}
+.ex b{display:block}
+.ex.r b{color:var(--ok)}.ex.w b{color:var(--bad)}
+.go{margin-top:auto;min-height:52px;border-radius:26px;border:0;background:var(--ink);color:var(--bg);font-weight:700;font-size:17px}
+.go:disabled{opacity:.35;cursor:default}
+.go.pk{background:var(--pink);color:#fff}
+.end{justify-content:center;text-align:center;align-items:center}
+.end h2{font-size:clamp(32px,6vw,48px)}
+.big{display:flex;gap:28px;justify-content:center;flex-wrap:wrap}
+.big div{display:flex;flex-direction:column}
+.big b{font:700 44px/1 "Space Grotesk",sans-serif;color:var(--pink)}
+.big span{color:var(--mute);font-size:14px}
+.end .go{margin-top:8px;width:100%;max-width:320px}
+.ghost{min-height:48px;border-radius:24px;border:2px solid var(--ink);background:none;font-weight:600;width:100%;max-width:320px}
+.hint{font-size:13px;color:var(--mute);text-align:center;padding-bottom:6px}
+.ov{position:fixed;inset:0;background:color-mix(in srgb,var(--ink) 45%,transparent);display:none;align-items:flex-end;justify-content:center;z-index:5}
+.ov.on{display:flex}
+.ov .sheet{background:var(--bg);width:100%;max-width:680px;max-height:85%;overflow-y:auto;border-radius:24px 24px 0 0;padding:24px max(16px,4vw)}
+.sheet h2{font-size:28px;margin-bottom:12px}
+.sheet label{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--soft)}
+.sheet select{font:inherit;font-size:16px;min-height:44px;padding:0 10px;border-radius:10px;border:2px solid var(--soft);background:var(--card);color:var(--ink)}
+.saved{list-style:none;padding:0;margin:8px 0 16px}
+.saved li{padding:10px 0;border-bottom:1px solid var(--soft)}
+.saved li span{display:block;font-size:13px;color:var(--mute)}
+.sheet .ghost{margin-top:8px}
+.ver{padding:3px 10px;border-radius:12px;border:1.5px solid var(--soft);font-size:13px;font-weight:600}
+.doc{color:var(--ink);font-weight:600;font-size:15px;text-underline-offset:3px;align-self:flex-start;padding:10px 0}
+.doc:hover{color:var(--pink)}
+.load{justify-content:center;align-items:center;text-align:center;color:var(--mute)}
+#install{display:none}#install.on{display:inline-block;background:var(--pink);border-color:var(--pink);color:#fff}
+.chip.add{border-style:dashed;background:none}
+.sheet h3{font:700 19px "Space Grotesk",sans-serif;margin:20px 0 4px}
+.sheet p{margin:4px 0 10px;color:var(--mute);font-size:15px}
+.fld{flex-direction:column;align-items:stretch!important;border:0!important}
+.fld input,.fld textarea,.sheet textarea,.fld select{font:inherit;font-size:16px;padding:10px 12px;border-radius:10px;border:2px solid var(--soft);background:var(--card);color:var(--ink);width:100%}
+textarea{font-family:"JetBrains Mono",ui-monospace,monospace!important;font-size:14px!important}
+.seg{display:flex;gap:8px;margin-bottom:8px}.seg button{flex:1;min-height:44px;border-radius:22px;border:2px solid var(--soft);background:var(--card);font-weight:600}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+fieldset{border:0;padding:0;margin:8px 0;display:flex;flex-wrap:wrap;gap:8px}
+legend{font-size:15px;margin-bottom:6px}
+fieldset label{border:2px solid var(--soft)!important;border-radius:20px;padding:6px 12px!important;gap:6px!important}
+fieldset input{width:18px;height:18px;accent-color:var(--pink)}
+.mine li{display:flex;align-items:center;gap:8px}.mine li>span{flex:1}
+.sm{min-height:40px;padding:0 14px;border-radius:20px;border:2px solid var(--soft);background:var(--card);font-weight:600;font-size:14px;flex:none}
+.msg{font-weight:600;color:var(--ink)!important}.msg.bad{color:var(--bad)!important}
+.sheet .go,.sheet .ghost{width:100%;max-width:none;margin-top:8px}
+.danger{border-color:var(--bad)!important;color:var(--bad)}
+details{margin-top:16px}summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Scroll útil</h1>
+  <div class="stat"><b id="streak">0</b><span>días de racha</span></div>
+  <div class="stat"><b id="xp">0</b><span>puntos</span></div>
+  <button class="icon" id="install">Instalar</button>
+  <button class="icon" id="menu" aria-label="Ajustes y guardadas">Ajustes</button>
+</header>
+<div class="pick">
+  <div class="row" id="langs" role="group" aria-label="Lenguaje"></div>
+  <div class="row fw" id="fws" role="group" aria-label="Framework"></div>
+</div>
+<div class="goal"><span id="gtxt">0 de 8 hoy</span><div class="track"><i id="gbar" style="width:0"></i></div></div>
+<main id="feed" tabindex="-1" aria-live="polite"><div class="slot"><article class="card load"><h2>Cargando tarjetas…</h2><p id="lprog"></p></article></div></main>
+<div class="hint">Desliza hacia arriba o usa las flechas del teclado</div>
+<div id="panel" class="ov" role="dialog" aria-modal="true" aria-label="Ajustes">
+  <div class="sheet">
+    <h2>Ajustes</h2>
+    <label for="goalSel">Meta diaria (para la racha)
+      <select id="goalSel"><option>5</option><option selected>8</option><option>12</option><option>20</option></select>
+    </label>
+    <label for="mixSel">Mezcla del feed
+      <select id="mixSel"><option value="2">Más framework</option><option value="1" selected>Mitad y mitad</option><option value="0">Solo framework</option></select>
+    </label>
+    <h2 style="margin-top:24px">Mis lenguajes y herramientas</h2>
+    <ul class="saved mine" id="mineList"></ul>
+    <button class="ghost" data-add="lang">Agregar lenguaje o herramienta</button>
+    <h2 style="margin-top:24px">Guardadas</h2>
+    <ul class="saved" id="savedList"></ul>
+    <button class="ghost" id="resetCombo">Repasar de nuevo este lenguaje y framework</button>
+    <button class="go" id="close" style="width:100%;margin-top:12px">Cerrar</button>
+  </div>
+</div>
+<div id="ed" class="ov" role="dialog" aria-modal="true" aria-labelledby="edT">
+  <div class="sheet">
+    <h2 id="edT">Agregar lenguaje o herramienta</h2>
+    <div id="edNew">
+      <div class="seg"><button id="kLang" aria-pressed="true">Lenguaje</button><button id="kFw" aria-pressed="false">Framework o herramienta</button></div>
+      <label class="fld" for="nName">Nombre<input id="nName" maxlength="40" autocomplete="off" placeholder="Por ejemplo: Go, Astro, Docker"></label>
+      <label class="fld" for="nDocs">Documentación oficial (opcional)<input id="nDocs" type="url" placeholder="https://"></label>
+      <fieldset id="nLangs" hidden><legend>Se usa con</legend><div id="nLangBox" style="display:contents"></div></fieldset>
+      <p class="msg" id="nMsg" role="status"></p>
+      <button class="go pk" id="nSave">Crear y agregar tarjetas</button>
+    </div>
+    <div id="edCards" hidden>
+      <p id="edInfo"></p>
+      <ul class="saved mine" id="edList"></ul>
+      <h3>Generarlas con Claude</h3>
+      <p>Copia la instrucción, pégala en Claude y pega aquí su respuesta.</p>
+      <button class="ghost" id="cPrompt">Copiar instrucción para Claude</button>
+      <label class="fld" for="cJson" style="margin-top:8px">Respuesta en JSON<textarea id="cJson" rows="5" placeholder='[{"t":"l","h":"...","b":"..."}]'></textarea></label>
+      <button class="go pk" id="cImport">Importar tarjetas</button>
+      <p class="msg" id="cMsg" role="status"></p>
+      <details>
+        <summary>Escribir una tarjeta a mano</summary>
+        <label class="fld" for="mT">Tipo<select id="mT"><option value="l">Lección</option><option value="q">Ejercicio</option><option value="t">Consejo</option></select></label>
+        <label class="fld" for="mH">Título o pregunta<input id="mH" maxlength="90"></label>
+        <label class="fld" for="mB">Explicación<textarea id="mB" rows="3" style="font-family:Inter,sans-serif!important;font-size:16px!important"></textarea></label>
+        <label class="fld" for="mC">Código (opcional)<textarea id="mC" rows="4"></textarea></label>
+        <label class="fld" for="mO" id="mOl" hidden>Opciones, una por línea; marca la correcta con * al inicio<textarea id="mO" rows="4" placeholder="Opción A&#10;*Opción correcta&#10;Opción C"></textarea></label>
+        <label class="fld" for="mD">Enlace a la documentación (opcional)<input id="mD" type="url" placeholder="https://"></label>
+        <button class="go" id="mAdd">Agregar tarjeta</button>
+      </details>
+      <h3>Guardarlo para siempre</h3>
+      <p>Lo que creas aquí vive solo en este dispositivo. Copia el tema y pídele a Claude que lo agregue al repositorio.</p>
+      <button class="ghost" id="cExport">Copiar tema completo en JSON</button>
+      <button class="ghost danger" id="cDel">Eliminar este tema</button>
+    </div>
+    <textarea id="copyOut" rows="6" readonly hidden aria-label="Texto para copiar"></textarea>
+    <button class="go" id="edClose">Listo</button>
+  </div>
+</div>
+<script>
+{
+let CAT=null,LANGS={},FWS={},FWN={none:'Solo el lenguaje'},DOCS={},C={};
+const KEY='scrollutil.v1';
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+let S={lang:'js',fw:'react',goal:8,mix:1,done:{},days:{},xp:0,saved:[],custom:null};
+try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+Object.assign(S,window.claude?.hot?.data||{});
+window.claude?.hot?.snapshot?.(()=>S);
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const U=()=>S.custom||(S.custom={lenguajes:{},frameworks:{},cards:{},n:{}});
+const isMine=k=>!!(U().lenguajes[k]||U().frameworks[k]);
+function build(){
+  LANGS={};FWS={};FWN={none:'Solo el lenguaje'};DOCS={};
+  for(const[k,l]of Object.entries(CAT.lenguajes)){LANGS[k]=l.nombre;FWS[k]=[...l.frameworks];DOCS[k]=l.docs}
+  for(const[k,f]of Object.entries(CAT.frameworks)){FWN[k]=f.nombre;DOCS[k]=f.docs}
+  const u=U();
+  for(const[k,l]of Object.entries(u.lenguajes)){LANGS[k]=l.nombre;FWS[k]=[];DOCS[k]=l.docs;C[k]=u.cards[k]||[]}
+  for(const[k,f]of Object.entries(u.frameworks)){FWN[k]=f.nombre;DOCS[k]=f.docs;C[k]=u.cards[k]||[];for(const l of f.langs)if(FWS[l]&&!FWS[l].includes(k))FWS[l].push(k)}
+  if(!LANGS[S.lang])S.lang=Object.keys(LANGS)[0];
+  if(S.fw!=='none'&&!FWS[S.lang].includes(S.fw))S.fw='none';
+}
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const keyOf=id=>id.replace(/-\d+$/,'');
+const tag=(c,k)=>({...c,k,src:LANGS[k]||FWN[k]});
+const all=()=>({L:(C[S.lang]||[]).map(c=>tag(c,S.lang)),F:S.fw==='none'?[]:(C[S.fw]||[]).map(c=>tag(c,S.fw))});
+function queue(){
+  const{L,F}=all();const l=L.filter(c=>!S.done[c.id]),f=F.filter(c=>!S.done[c.id]);
+  if(S.fw==='none')return l;
+  if(S.mix==0)return f;
+  const out=[];const per=S.mix==2?2:1;
+  while(l.length||f.length){for(let k=0;k<per&&f.length;k++)out.push(f.shift());if(l.length)out.push(l.shift())}
+  return out;
+}
+const todayCount=()=>S.days[today()]||0;
+function streak(){
+  let n=0;const d=new Date();
+  const k=x=>x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');
+  if((S.days[k(d)]||0)<S.goal)d.setDate(d.getDate()-1);
+  while((S.days[k(d)]||0)>=S.goal){n++;d.setDate(d.getDate()-1)}
+  return n;
+}
+function stats(){
+  const n=todayCount();
+  $('gtxt').textContent=Math.min(n,S.goal)+' de '+S.goal+' hoy';
+  $('gbar').style.width=Math.min(100,n/S.goal*100)+'%';
+  $('streak').textContent=streak();$('xp').textContent=S.xp;
+}
+function chips(){
+  $('langs').innerHTML=Object.keys(LANGS).map(k=>'<button class="chip" data-l="'+esc(k)+'" aria-pressed="'+(S.lang===k)+'">'+esc(LANGS[k])+'</button>').join('')+'<button class="chip add" data-add="lang" aria-label="Agregar lenguaje">+ Agregar</button>';
+  $('fws').innerHTML=['none',...FWS[S.lang]].map(k=>'<button class="chip" data-f="'+esc(k)+'" aria-pressed="'+(S.fw===k)+'">'+esc(FWN[k])+'</button>').join('')+'<button class="chip add" data-add="fw" aria-label="Agregar framework o herramienta">+ Agregar</button>';
+}
+const TAG={l:['Lección',''],q:['Ejercicio','quiz'],t:['Consejo','tip']};
+function cardHTML(c){
+  const sv=S.saved.includes(c.id),doc=c.doc||DOCS[c.k];
+  let h='<div class="slot"><article class="card" data-id="'+esc(c.id)+'"><div class="top"><span class="tag '+TAG[c.t][1]+'">'+TAG[c.t][0]+'</span>'+esc(c.src)+(c.v?' <span class="ver">'+esc(c.v)+'</span>':'')+'<button class="sv" data-save="'+esc(c.id)+'" aria-pressed="'+sv+'">'+(sv?'Guardada':'Guardar')+'</button></div><h2>'+esc(c.h)+'</h2>';
+  if(c.b)h+='<p>'+esc(c.b)+'</p>';
+  if(c.c)h+='<pre><code>'+esc(c.c)+'</code></pre>';
+  if(c.t==='q')h+='<div class="opts">'+c.o.map((o,i)=>'<button class="opt" data-o="'+i+'"><code>'+esc(o)+'</code></button>').join('')+'</div><div class="ex" hidden></div>';
+  if(doc&&c.t!=='q')h+='<a class="doc" href="'+esc(doc)+'" target="_blank" rel="noopener">Leer en la documentación</a>';
+  h+=c.t==='q'?'<button class="go pk" data-next disabled>Siguiente</button>':'<button class="go" data-next>Entendido</button>';
+  return h+'</article></div>';
+}
+function endHTML(){
+  const n=todayCount();
+  return '<div class="slot"><article class="card end"><h2>Completaste todo '+esc(LANGS[S.lang])+(S.fw!=='none'?' + '+esc(FWN[S.fw]):'')+'</h2><div class="big"><div><b>'+n+'</b><span>tarjetas hoy</span></div><div><b>'+streak()+'</b><span>días de racha</span></div><div><b>'+S.xp+'</b><span>puntos</span></div></div><p>Prueba otro framework arriba, o repasa estas tarjetas.</p><button class="go" data-reset>Repasar de nuevo</button>'+[S.lang,S.fw].filter(isMine).map(k=>'<button class="ghost" data-edit="'+esc(k)+'">Agregar tarjetas a '+esc(LANGS[k]||FWN[k])+'</button>').join('')+'</article></div>';
+}
+function render(){
+  chips();stats();
+  const{L,F}=all();
+  if(!L.length&&!F.length){const k=S.fw!=='none'?S.fw:S.lang;$('feed').innerHTML='<div class="slot"><article class="card end"><h2>'+esc(S.fw!=='none'?FWN[k]:LANGS[k])+' aún no tiene tarjetas</h2><p>Agrégalas a mano o genéralas con Claude en segundos.</p>'+(isMine(k)?'<button class="go pk" data-edit="'+esc(k)+'">Agregar tarjetas</button>':'')+'</article></div>';return}
+  $('feed').innerHTML=queue().map(cardHTML).join('')+endHTML();$('feed').scrollTop=0;
+}
+function next(art){
+  const slot=art.closest('.slot').nextElementSibling;
+  if(slot)slot.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
+}
+function complete(id,pts){
+  if(S.done[id])return;
+  S.done[id]=1;S.xp+=pts;S.days[today()]=todayCount()+1;save();stats();
+}
+const byId=id=>{const k=keyOf(id);const c=(C[k]||[]).find(x=>x.id===id);return c&&tag(c,k)};
+
+document.addEventListener('click',e=>{
+  const t=e.target.closest('button');if(!t)return;
+  if(t.dataset.l){S.lang=t.dataset.l;if(!FWS[S.lang].includes(S.fw))S.fw='none';save();render();return}
+  if(t.dataset.f){S.fw=t.dataset.f;save();render();return}
+  if(t.dataset.save){const id=t.dataset.save,i=S.saved.indexOf(id);if(i<0)S.saved.push(id);else S.saved.splice(i,1);t.setAttribute('aria-pressed',i<0);t.textContent=i<0?'Guardada':'Guardar';save();return}
+  const art=t.closest('.card');
+  if(t.dataset.o!==undefined){
+    const c=byId(art.dataset.id),pick=+t.dataset.o,ok=pick===c.a,doc=c.doc||DOCS[c.k];
+    art.querySelectorAll('.opt').forEach((b,i)=>{b.disabled=true;if(i===c.a)b.classList.add('right');else if(i===pick)b.classList.add('wrong')});
+    const ex=art.querySelector('.ex');ex.hidden=false;ex.className='ex '+(ok?'r':'w');
+    ex.innerHTML='<b>'+(ok?'¡Correcto!':'Casi. La respuesta es: '+esc(c.o[c.a]))+'</b>'+esc(c.e)+(doc?' <a class="doc" href="'+esc(doc)+'" target="_blank" rel="noopener">Leer en la documentación</a>':'');
+    art.querySelector('[data-next]').disabled=false;
+    complete(art.dataset.id,ok?15:5);return;
+  }
+  if(t.hasAttribute('data-next')){if(!art.querySelector('.opt'))complete(art.dataset.id,10);next(art);return}
+  if(t.hasAttribute('data-reset')||t.id==='resetCombo'){const{L,F}=all();[...L,...F].forEach(c=>delete S.done[c.id]);save();closeP();render();return}
+  if(t.id==="retry")location.reload();
+  if(t.dataset.add){$('panel').classList.remove('on');openEd(null,t.dataset.add);return}
+  if(t.dataset.edit){$('panel').classList.remove('on');openEd(t.dataset.edit);return}
+  if(t.dataset.del){delCard(t.dataset.del);return}
+  if(ED.handle(t))return;
+  if(t.id==='menu')openP();
+  if(t.id==='close')closeP();
+  if(t.id==='install'&&deferred){deferred.prompt();deferred.userChoice.finally(()=>{deferred=null;t.classList.remove('on')})}
+});
+function openP(){
+  $('goalSel').value=S.goal;$('mixSel').value=S.mix;
+  const items=S.saved.map(byId).filter(Boolean);
+  $('savedList').innerHTML=items.length?items.map(c=>'<li>'+esc(c.h)+'<span>'+esc(c.src)+(c.b?' · '+esc(c.b.slice(0,90))+(c.b.length>90?'…':''):'')+'</span></li>').join(''):'<li>Aún no guardas tarjetas. Toca Guardar en las que quieras repasar.</li>';
+  const u=U(),mine=[...Object.keys(u.lenguajes),...Object.keys(u.frameworks)];
+  $('mineList').innerHTML=mine.length?mine.map(k=>'<li><span>'+esc(LANGS[k]||FWN[k])+'<span>'+(u.lenguajes[k]?'Lenguaje':'Herramienta')+' · '+(u.cards[k]||[]).length+' tarjetas</span></span><button class="sm" data-edit="'+esc(k)+'">Editar</button></li>').join(''):'<li>Todavía no creas ninguno.</li>';
+  $('panel').classList.add('on');$('close').focus();
+}
+function closeP(){$('panel').classList.remove('on');$('menu').focus()}
+$('panel').addEventListener('click',e=>{if(e.target.id==='panel')closeP()});
+$('ed').addEventListener('click',e=>{if(e.target.id==='ed')closeEd()});
+
+/* Editor de temas propios */
+let edKey=null,edKind='lang',delArm=false;
+const slug=n=>{let b=n.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'')||'tema';if(/^[0-9]/.test(b))b='t'+b;let k=b,i=2;while(LANGS[k]||FWN[k]||C[k]&&!isMine(k))k=b+i++;return k};
+const msg=(id,txt,bad)=>{const m=$(id);m.textContent=txt;m.classList.toggle('bad',!!bad)};
+function setKind(k){edKind=k;$('kLang').setAttribute('aria-pressed',k==='lang');$('kFw').setAttribute('aria-pressed',k==='fw');$('nLangs').hidden=k!=='fw'}
+function openEd(key,kind){
+  edKey=key;delArm=false;$('copyOut').hidden=true;msg('cMsg','');msg('nMsg','');
+  $('edNew').hidden=!!key;$('edCards').hidden=!key;
+  if(!key){
+    $('edT').textContent='Agregar lenguaje o herramienta';$('nName').value='';$('nDocs').value='';
+    $('nLangBox').innerHTML=Object.keys(LANGS).map(k=>'<label><input type="checkbox" value="'+esc(k)+'"'+(k===S.lang?' checked':'')+'>'+esc(LANGS[k])+'</label>').join('');
+    setKind(kind||'lang');
+  }else edFill();
+  $('ed').classList.add('on');(key?$('edClose'):$('nName')).focus();
+}
+function edFill(){
+  const u=U(),k=edKey,cards=u.cards[k]||[],nm=LANGS[k]||FWN[k];
+  $('edT').textContent=nm;
+  $('edInfo').textContent=(u.lenguajes[k]?'Lenguaje':'Framework o herramienta')+' · '+cards.length+' tarjetas';
+  $('edList').innerHTML=cards.map(c=>'<li><span>'+esc(c.h)+'<span>'+TAG[c.t][0]+'</span></span><button class="sm" data-del="'+esc(c.id)+'">Quitar</button></li>').join('');
+  $('cDel').textContent='Eliminar este tema';
+}
+function closeEd(){$('ed').classList.remove('on');render();$('menu').focus()}
+function clean(x){
+  if(!x||typeof x!=='object')return 'no es un objeto';
+  if(!['l','q','t'].includes(x.t))return 't debe ser l, q o t';
+  if(typeof x.h!=='string'||!x.h.trim())return 'falta el título (h)';
+  const c={t:x.t,h:x.h.trim().slice(0,120)};
+  for(const f of['b','c','e','v'])if(x[f]!=null&&String(x[f]).trim())c[f]=String(x[f]);
+  if(typeof x.doc==='string'&&/^https:\/\//.test(x.doc))c.doc=x.doc;
+  if(c.t==='q'){
+    if(!Array.isArray(x.o)||x.o.length<2||x.o.length>4)return 'un ejercicio necesita de 2 a 4 opciones (o)';
+    c.o=x.o.map(String);c.a=Number(x.a);
+    if(!Number.isInteger(c.a)||c.a<0||c.a>=c.o.length)return 'la respuesta (a) no apunta a una opción';
+    if(!c.e)return 'falta la explicación (e)';
+  }else if(!c.b&&!c.c)return 'falta el texto (b) o el código (c)';
+  return c;
+}
+function addCards(list){
+  const u=U(),k=edKey;u.cards[k]=u.cards[k]||[];u.n[k]=u.n[k]||0;let ok=0;const bad=[];
+  list.forEach((x,i)=>{const c=clean(x);if(typeof c==='string')bad.push('#'+(i+1)+': '+c);else{u.cards[k].push({id:k+'-'+u.n[k]++,...c});ok++}});
+  C[k]=u.cards[k];save();edFill();return{ok,bad};
+}
+function delCard(id){const u=U(),k=edKey;u.cards[k]=(u.cards[k]||[]).filter(c=>c.id!==id);C[k]=u.cards[k];delete S.done[id];S.saved=S.saved.filter(x=>x!==id);save();edFill()}
+function copy(txt,okMsg){
+  const show=()=>{const o=$('copyOut');o.hidden=false;o.value=txt;o.focus();o.select();msg('cMsg','No se pudo copiar solo: selecciona el texto de abajo y cópialo.')};
+  try{navigator.clipboard.writeText(txt).then(()=>{$('copyOut').hidden=true;msg('cMsg',okMsg)},show)}catch(e){show()}
+}
+function promptFor(k){
+  const u=U(),f=u.frameworks[k],nm=LANGS[k]||FWN[k],docs=DOCS[k];
+  const con=f?' (se usa con '+f.langs.map(l=>LANGS[l]).filter(Boolean).join(', ')+')':'';
+  return 'Genera 12 tarjetas de estudio sobre '+nm+con+' para una app de microlecciones de desarrollo web, en español neutro.\n'+
+  'Básate en la documentación oficial actual'+(docs?' ('+docs+')':'')+', prioriza lo importante y lo que cambió en versiones recientes, e indica la versión cuando importe. No inventes URLs.\n\n'+
+  'Responde SOLO con un array JSON, sin texto antes ni después. Cada tarjeta es un objeto con:\n'+
+  '- "t": "l" (lección), "q" (ejercicio de opción múltiple) o "t" (consejo)\n'+
+  '- "h": título o pregunta, máximo 90 caracteres\n'+
+  '- "b": explicación de 1 a 3 frases (obligatoria en lecciones y consejos)\n'+
+  '- "c": código opcional, máximo 16 líneas, saltos de línea como \\n\n'+
+  '- "o": de 2 a 4 opciones y "a": índice de la correcta empezando en 0 (solo ejercicios)\n'+
+  '- "e": por qué es la correcta (solo ejercicios)\n'+
+  '- "doc": URL https de la página exacta de la documentación oficial\n'+
+  '- "v": versión mínima, opcional\n\n'+
+  'Mezcla unas 5 lecciones, 4 ejercicios y 3 consejos. Una idea por tarjeta, código correcto y opciones incorrectas creíbles.';
+}
+const ED={handle(t){
+  const u=U();
+  if(t.id==='kLang'){setKind('lang');return true}
+  if(t.id==='kFw'){setKind('fw');return true}
+  if(t.id==='edClose'){closeEd();return true}
+  if(t.id==='nSave'){
+    const nm=$('nName').value.trim(),docs=$('nDocs').value.trim();
+    if(!nm){msg('nMsg','Escribe un nombre.',1);$('nName').focus();return true}
+    if(docs&&!/^https:\/\//.test(docs)){msg('nMsg','El enlace debe empezar con https://',1);return true}
+    const langs=[...$('nLangBox').querySelectorAll('input:checked')].map(i=>i.value);
+    if(edKind==='fw'&&!langs.length){msg('nMsg','Elige al menos un lenguaje.',1);return true}
+    const k=slug(nm);
+    if(edKind==='lang')u.lenguajes[k]={nombre:nm,docs};else u.frameworks[k]={nombre:nm,docs,langs};
+    u.cards[k]=[];u.n[k]=0;build();
+    if(edKind==='lang'){S.lang=k;S.fw='none'}else{if(!langs.includes(S.lang))S.lang=langs[0];S.fw=k}
+    save();openEd(k);return true;
+  }
+  if(t.id==='cPrompt'){copy(promptFor(edKey),'Instrucción copiada. Pégala en Claude y luego pega aquí su respuesta.');return true}
+  if(t.id==='cImport'){
+    let txt=$('cJson').value,data;const a=txt.indexOf('['),b=txt.lastIndexOf(']');
+    try{data=JSON.parse(a>=0&&b>a?txt.slice(a,b+1):txt);if(data&&!Array.isArray(data))data=data.tarjetas||data.cards}catch(e){msg('cMsg','No es JSON válido: '+e.message,1);return true}
+    if(!Array.isArray(data)){msg('cMsg','Se esperaba un array de tarjetas.',1);return true}
+    const r=addCards(data);
+    msg('cMsg',r.ok+' tarjeta(s) importadas.'+(r.bad.length?' Se omitieron '+r.bad.length+': '+r.bad.slice(0,3).join('; '):''),!r.ok);
+    if(r.ok)$('cJson').value='';return true;
+  }
+  if(t.id==='mAdd'){
+    const lines=$('mO').value.split('\n').map(x=>x.trim()).filter(Boolean),t2=$('mT').value;
+    const x={t:t2,h:$('mH').value,c:$('mC').value,doc:$('mD').value.trim()};
+    if(t2==='q'){x.o=lines.map(l=>l.replace(/^\*\s*/,''));x.a=lines.findIndex(l=>l.startsWith('*'));x.e=$('mB').value}else x.b=$('mB').value;
+    const r=addCards([x]);
+    if(r.ok){msg('cMsg','Tarjeta agregada.');for(const id of['mH','mB','mC','mO','mD'])$(id).value=''}else msg('cMsg','Falta algo: '+r.bad[0].replace(/^#1: /,''),1);
+    return true;
+  }
+  if(t.id==='cExport'){
+    const k=edKey,isL=!!u.lenguajes[k],meta=isL?{nombre:u.lenguajes[k].nombre,docs:u.lenguajes[k].docs||'',frameworks:[]}:{nombre:u.frameworks[k].nombre,docs:u.frameworks[k].docs||'',usadoCon:u.frameworks[k].langs};
+    const out={clave:k,tipo:isL?'lenguaje':'framework',catalogo:meta,tarjetas:(u.cards[k]||[]).map(({id,...c},i)=>({id:k+'-'+i,...c}))};
+    copy(JSON.stringify(out,null,1),'Tema copiado. Pégalo en Claude Code y pide: "agrega este tema al repositorio".');return true;
+  }
+  if(t.id==='cDel'){
+    if(!delArm){delArm=true;t.textContent='Toca otra vez para eliminarlo';return true}
+    const k=edKey;delete u.lenguajes[k];delete u.frameworks[k];
+    for(const f of Object.values(u.frameworks))f.langs=f.langs.filter(l=>l!==k);
+    (u.cards[k]||[]).forEach(c=>{delete S.done[c.id];S.saved=S.saved.filter(x=>x!==c.id)});
+    delete u.cards[k];delete u.n[k];delete C[k];build();save();closeEd();return true;
+  }
+  return false;
+}};
+$('mT').addEventListener('change',e=>{$('mOl').hidden=e.target.value!=='q';$('mB').previousSibling.textContent=e.target.value==='q'?'Explicación de la respuesta':'Explicación'});
+$('goalSel').addEventListener('change',e=>{S.goal=+e.target.value;save();render()});
+$('mixSel').addEventListener('change',e=>{S.mix=+e.target.value;save();render()});
+document.addEventListener('keydown',e=>{
+  if($('ed').classList.contains('on')){if(e.key==='Escape')closeEd();return}
+  if($('panel').classList.contains('on')){if(e.key==='Escape')closeP();return}
+  if(e.target.closest('select'))return;
+  const f=$('feed');
+  if(e.key==='ArrowDown'||e.key==='j'){e.preventDefault();f.scrollBy({top:f.clientHeight})}
+  if(e.key==='ArrowUp'||e.key==='k'){e.preventDefault();f.scrollBy({top:-f.clientHeight})}
+});
+
+let deferred=null;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('install').classList.add('on')});
+try{if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
+
+async function load(){
+  const get=async f=>{const r=await fetch('contenido/'+f+'.json');if(!r.ok)throw new Error(f+': '+r.status);return r.json()};
+  CAT=await get('catalogo');
+  const keys=[...Object.keys(CAT.lenguajes),...Object.keys(CAT.frameworks)];let n=0;
+  await Promise.all(keys.map(async k=>{C[k]=await get(k);$('lprog').textContent=(++n)+' de '+keys.length+' temas'}));
+  build();render();
+}
+load().catch(err=>{$('feed').innerHTML='<div class="slot"><article class="card load"><h2>No se pudo cargar el contenido</h2><p>'+esc(err.message)+'</p><button class="go" id="retry">Reintentar</button></article></div>'});
+}
+</script>
+</body>
+</html>

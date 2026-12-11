@@ -1,0 +1,82 @@
+[
+ {
+  "id": "svelte-0",
+  "t": "l",
+  "h": "Runes de Svelte 5: $state y $derived",
+  "b": "Declara estado reactivo con $state y valores calculados con $derived. Se actualizan solos.",
+  "c": "<script>\n  let count = $state(0);\n  let doble = $derived(count * 2);\n</script>\n\n<button onclick={() => count++}>\n  {count} → {doble}\n</button>"
+ },
+ {
+  "id": "svelte-1",
+  "t": "q",
+  "h": "¿Qué rune usas para efectos secundarios (como guardar en localStorage)?",
+  "o": [
+   "$derived",
+   "$effect",
+   "$props",
+   "$state"
+  ],
+  "a": 1,
+  "e": "$effect se ejecuta tras actualizar el DOM y se vuelve a ejecutar cuando cambian los valores que lee."
+ },
+ {
+  "id": "svelte-2",
+  "t": "t",
+  "h": "En Svelte 5 los eventos son atributos",
+  "b": "Escribe onclick={...} en lugar de on:click. Y recibe props con let { titulo } = $props()."
+ },
+ {
+  "id": "svelte-3",
+  "t": "l",
+  "h": "Props con $props y $bindable",
+  "b": "Recibe props desestructurando $props(). Marca con $bindable las que el padre puede enlazar con bind:.",
+  "c": "<script>\n  let { etiqueta, valor = $bindable('') } = $props();\n</script>\n\n<label>{etiqueta} <input bind:value={valor} /></label>",
+  "v": "Svelte 5",
+  "doc": "https://svelte.dev/docs/svelte/$props"
+ },
+ {
+  "id": "svelte-4",
+  "t": "q",
+  "h": "Tu valor derivado necesita varias líneas de lógica. ¿Qué usas?",
+  "o": [
+   "$derived con una expresión",
+   "$derived.by con una función",
+   "$effect que asigna a una variable"
+  ],
+  "a": 1,
+  "e": "$derived.by(() => { ... return x }) admite lógica compleja. Asignar estado dentro de $effect es un antipatrón.",
+  "v": "Svelte 5",
+  "doc": "https://svelte.dev/docs/svelte/$derived"
+ },
+ {
+  "id": "svelte-5",
+  "t": "l",
+  "h": "Snippets en lugar de slots",
+  "b": "Los snippets son trozos de marcado reutilizables que pasas como props y renderizas con {@render}.",
+  "c": "<!-- Lista.svelte -->\n<script>\n  let { items, fila } = $props();\n</script>\n{#each items as item}{@render fila(item)}{/each}\n\n<!-- Uso -->\n<Lista {items}>\n  {#snippet fila(item)}<li>{item.nombre}</li>{/snippet}\n</Lista>",
+  "v": "Svelte 5",
+  "doc": "https://svelte.dev/docs/svelte/snippet"
+ },
+ {
+  "id": "svelte-6",
+  "t": "t",
+  "h": "$state es profundo; $state.raw no",
+  "b": "Los objetos y arrays en $state son reactivos hasta el fondo (push funciona). Para datos grandes que solo reemplazas completos, $state.raw es más ligero.",
+  "c": "let todos = $state([]);\ntodos.push({ texto: 'Aprender runes' }); // reactivo\n\nlet filas = $state.raw(await cargar());\nfilas = await cargar(); // reasigna, no muta",
+  "v": "Svelte 5",
+  "doc": "https://svelte.dev/docs/svelte/$state"
+ },
+ {
+  "id": "svelte-7",
+  "t": "q",
+  "h": "En SvelteKit, ¿dónde se ejecuta load de +page.server.js?",
+  "o": [
+   "En el navegador",
+   "Solo en el servidor",
+   "En los dos"
+  ],
+  "a": 1,
+  "e": "+page.server.js corre solo en el servidor: puedes usar secretos y la base de datos. +page.js corre en ambos.",
+  "doc": "https://svelte.dev/docs/kit/load"
+ }
+]

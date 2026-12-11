@@ -1,0 +1,90 @@
+[
+ {
+  "id": "express-0",
+  "t": "l",
+  "h": "Middleware: la cadena de Express",
+  "b": "Cada middleware recibe req, res y next. O responde, o llama a next() para pasar al siguiente.",
+  "c": "app.use(express.json());\n\nfunction auth(req, res, next) {\n  if (!req.headers.authorization) {\n    return res.status(401).json({ error: 'No autorizado' });\n  }\n  next();\n}\n\napp.get('/perfil', auth, (req, res) => res.json({ ok: true }));"
+ },
+ {
+  "id": "express-1",
+  "t": "q",
+  "h": "¿Qué pasa si un middleware no llama a next() ni responde?",
+  "o": [
+   "Express pasa al siguiente igual",
+   "La petición se queda colgada hasta el timeout",
+   "Devuelve 404"
+  ],
+  "a": 1,
+  "e": "Express espera a que alguien responda o llame a next(). Si nadie lo hace, el cliente se queda esperando."
+ },
+ {
+  "id": "express-2",
+  "t": "q",
+  "h": "Defines /users/:id antes que /users/me. ¿Qué pasa al pedir /users/me?",
+  "o": [
+   "Responde /users/me",
+   "Responde /users/:id con id = \"me\"",
+   "Error 500"
+  ],
+  "a": 1,
+  "e": "Express prueba las rutas en orden. Pon las rutas fijas antes que las que tienen parámetros."
+ },
+ {
+  "id": "express-3",
+  "t": "t",
+  "h": "Centraliza los errores",
+  "b": "Un middleware con cuatro argumentos (err, req, res, next) al final captura los errores. En Express 5 las funciones async que lanzan llegan ahí solas."
+ },
+ {
+  "id": "express-4",
+  "t": "l",
+  "h": "Express 5: errores async sin try/catch",
+  "b": "En Express 5, si un handler async lanza un error o una promesa se rechaza, el error llega solo a tu middleware de errores. Las rutas comodín ahora necesitan nombre.",
+  "c": "app.get('/users/:id', async (req, res) => {\n  const user = await db.find(req.params.id); // si falla, va al handler de errores\n  res.json(user);\n});\n\napp.get('/archivos/*ruta', (req, res) => res.send(req.params.ruta));",
+  "v": "Express 5",
+  "doc": "https://expressjs.com/en/guide/migrating-5.html"
+ },
+ {
+  "id": "express-5",
+  "t": "l",
+  "h": "Organiza rutas con express.Router",
+  "b": "Cada recurso en su archivo. El router se monta con un prefijo.",
+  "c": "// rutas/tareas.js\nconst router = express.Router();\nrouter.get('/', listar);\nrouter.post('/', crear);\nexport default router;\n\n// app.js\napp.use('/api/tareas', tareasRouter);",
+  "doc": "https://expressjs.com/en/guide/routing.html"
+ },
+ {
+  "id": "express-6",
+  "t": "q",
+  "h": "¿Qué código de estado devuelves al crear un recurso con POST?",
+  "o": [
+   "200",
+   "201",
+   "204",
+   "302"
+  ],
+  "a": 1,
+  "e": "201 Created. Opcionalmente añade la cabecera Location con la URL del nuevo recurso: res.status(201).json(nuevo).",
+  "doc": "https://expressjs.com/en/api.html#res.status"
+ },
+ {
+  "id": "express-7",
+  "t": "q",
+  "h": "req.body llega como undefined en tu POST JSON. ¿Qué falta?",
+  "o": [
+   "app.use(express.json())",
+   "res.json()",
+   "Instalar body-parser obligatoriamente"
+  ],
+  "a": 0,
+  "e": "express.json() lee el cuerpo y lo convierte en objeto. Viene incluido en Express.",
+  "doc": "https://expressjs.com/en/api.html#express.json"
+ },
+ {
+  "id": "express-8",
+  "t": "t",
+  "h": "Seguridad básica en producción",
+  "b": "La guía oficial recomienda helmet para cabeceras seguras, no confiar en la entrada del usuario, limitar intentos de login y mantener las dependencias al día (npm audit).",
+  "doc": "https://expressjs.com/en/advanced/best-practice-security.html"
+ }
+]

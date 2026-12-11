@@ -1,0 +1,78 @@
+[
+ {
+  "id": "nest-0",
+  "t": "l",
+  "h": "Controlador + servicio con inyección",
+  "b": "El controlador maneja HTTP; la lógica vive en un servicio que Nest inyecta por el constructor.",
+  "c": "@Injectable()\nexport class UsersService {\n  findAll() { return []; }\n}\n\n@Controller('users')\nexport class UsersController {\n  constructor(private readonly users: UsersService) {}\n\n  @Get()\n  findAll() { return this.users.findAll(); }\n}"
+ },
+ {
+  "id": "nest-1",
+  "t": "q",
+  "h": "¿Qué decorador hace que una clase se pueda inyectar?",
+  "o": [
+   "@Module()",
+   "@Injectable()",
+   "@Inject()",
+   "@Service()"
+  ],
+  "a": 1,
+  "e": "@Injectable() la registra en el sistema de inyección; luego la declaras en providers de un módulo."
+ },
+ {
+  "id": "nest-2",
+  "t": "t",
+  "h": "Valida la entrada con DTOs",
+  "b": "Activa app.useGlobalPipes(new ValidationPipe({ whitelist: true })) y decora tus DTOs con class-validator. Los campos no declarados se descartan."
+ },
+ {
+  "id": "nest-3",
+  "t": "l",
+  "h": "Guards para proteger rutas",
+  "b": "Un guard decide si la petición sigue. Devuelve true o false, o lanza una excepción.",
+  "c": "@Injectable()\nexport class AuthGuard implements CanActivate {\n  canActivate(ctx: ExecutionContext): boolean {\n    const req = ctx.switchToHttp().getRequest();\n    return Boolean(req.user);\n  }\n}\n\n@UseGuards(AuthGuard)\n@Get('perfil')\nperfil() {}",
+  "doc": "https://docs.nestjs.com/guards"
+ },
+ {
+  "id": "nest-4",
+  "t": "q",
+  "h": "¿Qué se ejecuta primero en una petición?",
+  "o": [
+   "Pipes",
+   "Guards",
+   "Interceptores (después del handler)"
+  ],
+  "a": 1,
+  "e": "El orden es: middleware, guards, interceptores (antes), pipes, handler, interceptores (después) y filtros de excepciones.",
+  "doc": "https://docs.nestjs.com/faq/request-lifecycle"
+ },
+ {
+  "id": "nest-5",
+  "t": "t",
+  "h": "Convierte parámetros con pipes integrados",
+  "b": "ParseIntPipe convierte y valida en una línea. Si no es un número, responde 400 solo.",
+  "c": "@Get(':id')\nbuscar(@Param('id', ParseIntPipe) id: number) {\n  return this.users.findOne(id);\n}",
+  "doc": "https://docs.nestjs.com/pipes"
+ },
+ {
+  "id": "nest-6",
+  "t": "l",
+  "h": "Configuración con ConfigModule",
+  "b": "Carga variables de entorno y léelas con ConfigService, inyectable en cualquier lugar.",
+  "c": "@Module({\n  imports: [ConfigModule.forRoot({ isGlobal: true })],\n})\nexport class AppModule {}\n\n// en un servicio\nconstructor(private config: ConfigService) {}\nconst url = this.config.get<string>('DATABASE_URL');",
+  "doc": "https://docs.nestjs.com/techniques/configuration"
+ },
+ {
+  "id": "nest-7",
+  "t": "q",
+  "h": "Otro módulo no puede inyectar tu UsersService. ¿Qué falta?",
+  "o": [
+   "Añadirlo a exports de UsersModule e importar UsersModule",
+   "Marcarlo como @Global siempre",
+   "Crear una instancia con new"
+  ],
+  "a": 0,
+  "e": "Los providers son privados de su módulo hasta que los exportas.",
+  "doc": "https://docs.nestjs.com/modules"
+ }
+]
